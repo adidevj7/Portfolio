@@ -586,13 +586,6 @@
     var cx = c.getContext('2d'), img = cx.createImageData(w, h), d = img.data;
     var T = G.T, px = 1 / (S * k), CS = 0.075, FRW = G.FR_W;
     var cov = function (v) { return clamp(v / px + 0.5, 0, 1); };
-    // height range over the green, for the stepped tint
-    var lo = 1e9, hi = -1e9;
-    for (var qy = G.bbox.y0; qy <= G.bbox.y1; qy += 1) for (var qx = G.bbox.x0; qx <= G.bbox.x1; qx += 1) {
-      G.warp(qx, qy); if (G.sdG(G.wx, G.wy) >= 0) continue;
-      var qh = G.height(qx, qy); lo = Math.min(lo, qh); hi = Math.max(hi, qh);
-    }
-    var BANDS = 6, span = Math.max(hi - lo, 1e-6);
     for (var j = 0; j < h; j++) {
       var y = (OY - (j + 0.5) / k) / S;
       for (var i = 0; i < w; i++) {
@@ -606,11 +599,6 @@
         if (a > 0) { var fc = T.f[0]; r += (fc[0] + nz * 8 - r) * a; g += (fc[1] + nz * 8 - g) * a; b += (fc[2] + nz * 8 - b) * a; }
         var ag = cov(-dg);
         if (ag > 0) { var gc = T.g[0]; r += (gc[0] + nz * 6 - r) * ag; g += (gc[1] + nz * 6 - g) * ag; b += (gc[2] + nz * 6 - b) * ag; }
-        // stepped tint: every band is a lighter shade of the green, lighter the higher the ground
-        if (!noLines && ag > 0) {
-          var band = clamp(Math.floor((G.height(x, y) - lo) / span * BANDS), 0, BANDS - 1), lt = (0.03 + 0.19 * band / (BANDS - 1)) * ag;
-          r += (255 - r) * lt; g += (255 - g) * lt; b += (255 - b) * lt;
-        }
         // contour lines are the only slope cue
         if (!noLines && ag > 0) {
           G.grad(x, y);
