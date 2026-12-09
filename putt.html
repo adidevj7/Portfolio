@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F8F7F2">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no">
+<title>Putt of the Day · Adidev Jhunjhunwala</title>
+<meta name="description" content="Hole out in as few putts as you can. Same green for everyone, a new one every day.">
+<meta property="og:title" content="Putt of the Day">
+<meta property="og:description" content="Hole out in as few putts as you can. Same green for everyone, a new one every day.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ajhun.com/putt.html">
+<meta property="og:image" content="https://ajhun.com/assets/img/adi-headshot.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="assets/img/adi-headshot.png">
+<link rel="apple-touch-icon" href="assets/img/adi-headshot.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F8F7F2; --ink: #191A1B; --muted: #4A4A44; --rule: #D8D7CE;
+    --blue: #1B4A73; --maroon: #8E1C30;
+    --serif: 'Newsreader', Georgia, serif; --sans: 'Archivo', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0; color: var(--ink); font-family: var(--sans); background: var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(26,25,23,0.016) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, rgba(26,25,23,0.010) 0 1px, transparent 1px 7px);
+  }
+  a { color: var(--blue); text-decoration: none; cursor: pointer; }
+  a, button { touch-action: manipulation; }              /* quick taps are taps, not double-tap zoom */
+  .tools a, button, .course { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  a:hover { color: var(--ink); }
+  /* the env() terms keep content clear of notches and the home indicator; they are 0 elsewhere */
+  .wrap { --pt: 28px; --px: 20px; --pb: 56px; max-width: 560px; margin: 0 auto; padding: calc(var(--pt) + env(safe-area-inset-top, 0px)) max(var(--px), env(safe-area-inset-right, 0px)) calc(var(--pb) + env(safe-area-inset-bottom, 0px)) max(var(--px), env(safe-area-inset-left, 0px)); }
+  .wrap.wide { max-width: 980px; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--mono); font-size: 12.5px; letter-spacing: .02em; color: var(--muted); }
+  h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(38px, 9vw, 52px); line-height: 1.05; letter-spacing: -.015em; margin: 30px 0 8px; }
+  h1 em { font-style: italic; color: var(--maroon); }
+  .sub { font-family: var(--serif); font-size: 18px; line-height: 1.5; color: var(--muted); margin: 0 0 22px; max-width: 44ch; }
+
+  .chips { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); margin-bottom: 14px; }
+  .chip { padding: 10px 0 10px 12px; border-left: 1px solid var(--rule); min-width: 0; }
+  .chip:first-child { border-left: 0; padding-left: 0; }
+  .chip i { font-style: normal; }
+  .chip b { display: block; font-family: var(--mono); font-weight: 500; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .chip span { display: block; font-family: var(--serif); font-size: 21px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip small { display: block; overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  .course { position: relative; border-radius: 3px; overflow: hidden; box-shadow: 0 1px 0 rgba(25,26,27,.08), 0 18px 34px -22px rgba(25,26,27,.55); border: 1px solid rgba(0,0,0,.35); background: #2f6b43; }
+  canvas#cv { display: block; width: 100%; aspect-ratio: 1 / 1.15; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); touch-action: none; cursor: crosshair; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  .hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 16px); text-align: center; pointer-events: none; font-family: var(--mono); font-size: 12px; color: #fff; background: rgba(25,26,27,.78); padding: 6px 11px; border-radius: 2px; transition: opacity .3s; }
+  .hint.off { opacity: 0; }
+  .toast { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -8px); background: rgba(25,26,27,.86); color: #fff; font-family: var(--mono); font-size: 12.5px; padding: 7px 12px; border-radius: 2px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; width: max-content; max-width: calc(100% - 16px); text-align: center; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .power { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; justify-content: space-between; gap: 10px; pointer-events: none; font-family: var(--mono); font-size: 12px; color: #fff; }
+  .power span { background: rgba(25,26,27,.78); padding: 5px 9px; border-radius: 2px; }
+  .power span:empty { display: none; }
+  .tools { display: flex; flex-wrap: wrap; gap: 0 18px; font-family: var(--mono); font-size: 12px; margin-top: 6px; }
+  .tools a { text-decoration: underline; text-underline-offset: 2px; padding: 10px 0; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .stimp { margin-top: 26px; border: 1px solid var(--rule); background: #fff; border-radius: 3px; padding: 14px 16px 12px; }
+  .stimp-h { display: flex; justify-content: space-between; align-items: baseline; }
+  .stimp-h b { font-family: var(--mono); font-weight: 500; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .stimp-h span { font-family: var(--serif); font-size: 22px; }
+  .stimp-h span i { font-style: italic; color: var(--maroon); }
+  .ruler { position: relative; height: 46px; margin: 12px 0 4px; }
+  .ruler .bar { position: absolute; left: 34px; right: 0; top: 22px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #7fb069 0%, #a9c46a 35%, #e0b84f 65%, #c8553d 100%); opacity: .9; }
+  .ruler .ramp { position: absolute; left: 0; top: 6px; width: 38px; height: 26px; }
+  .ruler .ball { position: absolute; left: 30px; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #d8d8d0); box-shadow: 0 1px 3px rgba(0,0,0,.45); transition: left 2.6s cubic-bezier(.12,.62,.2,1); }
+  .ruler .tick { position: absolute; top: 31px; font-family: var(--mono); font-size: 10px; color: var(--muted); transform: translateX(-50%); }
+  .ruler .tick::before { content: ''; position: absolute; left: 50%; top: -9px; width: 1px; height: 6px; background: var(--ink); opacity: .4; }
+  .ruler .flag { position: absolute; top: 12px; width: 2px; height: 20px; background: var(--maroon); transition: left .0s; }
+  .stimp p { font-family: var(--serif); font-size: 15px; line-height: 1.45; color: var(--muted); margin: 8px 0 0; }
+  .stimp p a { white-space: nowrap; font-family: var(--mono); font-size: 12px; text-decoration: underline; text-underline-offset: 2px; margin-left: 1px; }
+
+  .result { margin-top: 26px; display: none; }
+  .result.on { display: block; animation: rise .5s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .verdict { font-family: var(--serif); font-weight: 300; font-size: 34px; line-height: 1.1; margin: 0; }
+  .verdict em { font-style: italic; color: var(--maroon); }
+  .measure { font-family: var(--mono); font-size: 13.5px; color: var(--muted); margin: 8px 0 18px; }
+  .share { background: #fff; border: 1px solid var(--rule); border-radius: 3px; padding: 16px 18px; font-family: var(--mono); font-size: 14px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 12px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  button { font-family: var(--sans); font-weight: 500; font-size: 15px; background: var(--ink); color: var(--paper); border: 0; border-radius: 2px; padding: 11px 20px; cursor: pointer; transition: background .15s; }
+  button:hover { background: var(--maroon); }
+  .next { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+  .next b { color: var(--ink); font-weight: 500; }
+  footer { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--rule); font-family: var(--mono); font-size: 11.5px; line-height: 1.7; color: #85857c; }
+  footer a { color: #85857c; text-decoration: underline; text-underline-offset: 2px; }
+
+  /* gallery */
+  #gallery { display: none; }
+  .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 22px 18px; margin-top: 22px; }
+  .gal a { display: block; color: var(--ink); }
+  .gal canvas { display: block; width: 100%; aspect-ratio: 1 / 1.15; border-radius: 3px; border: 1px solid rgba(0,0,0,.3); box-shadow: 0 14px 26px -20px rgba(25,26,27,.6); transition: transform .2s; }
+  .gal a:hover canvas { transform: translateY(-4px); }
+  .gal b { display: block; font-family: var(--serif); font-weight: 400; font-size: 20px; margin-top: 9px; }
+  .gal small { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  /* archive of past daily putts */
+  #archive { display: none; }
+  .gal.arc small { display: block; line-height: 1.6; }
+  .gal.arc canvas { background: #d8d7ce; }
+  .gal.arc small.res { color: var(--maroon); font-weight: 500; }
+  .gal.arc small.res:empty { display: none; }
+  .empty { font-family: var(--serif); font-size: 20px; line-height: 1.5; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 22px 0; margin: 22px 0 0; }
+  a.btn { display: inline-block; font-weight: 500; font-size: 15px; background: var(--ink); color: var(--paper); border-radius: 2px; padding: 11px 20px; transition: background .15s; }
+  a.btn:hover { background: var(--maroon); color: var(--paper); }
+  .row a.alt, .pop-card a.alt { font-family: var(--mono); font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; padding: 10px 0; }
+  .tools span.na { padding: 10px 0; color: #a5a59b; }
+  nav.tools { margin-top: 6px; }
+  .row button#again { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .row button#again:hover { color: var(--maroon); box-shadow: inset 0 0 0 1px var(--maroon); }
+
+  /* hole-out pop-up */
+  .pop { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: 20px; padding: max(12px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); background: rgba(25,26,27,.5); touch-action: none; }
+  .pop.on { display: flex; animation: fade .2s ease both; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .pop-card { position: relative; width: 100%; max-width: 340px; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; background: var(--paper); border: 1px solid var(--ink); border-radius: 3px; padding: 26px 24px 22px; box-shadow: 0 24px 50px -24px rgba(25,26,27,.7); }
+  .pop-card .verdict { font-size: 38px; padding-right: 30px; }
+  .pop-card .measure { margin: 8px 0 20px; line-height: 1.5; }
+  .pop-card .pop-main { display: block; width: 100%; min-height: 46px; text-align: center; }
+  .pop-card a.pop-main { padding-top: 13px; }
+  .pop-card a.alt { display: block; text-align: center; margin: 6px 0 -8px; }
+  .picks { display: flex; gap: 0; margin: 0 0 10px; }
+  .picks[hidden] { display: none; }
+  .picks button { flex: 1; min-height: 40px; padding: 6px 4px; font-size: 12.5px; background: #fff; color: var(--blue); border: 1px solid var(--rule); border-left-width: 0; border-radius: 0; }
+  .picks button:first-child { border-left-width: 1px; }
+  .picks button:hover { background: #fff; color: var(--maroon); }
+  .picks button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .pop-x { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; padding: 0; background: none; color: var(--muted); font-family: var(--sans); font-size: 26px; font-weight: 400; line-height: 1; }
+  .pop-x:hover { background: none; color: var(--maroon); }
+
+  /* phones: the green and its controls fit in one screen.
+     svh (the height with the browser's bars showing) keeps the green from resizing as those bars come and go */
+  @media (max-width: 600px) {
+    .wrap { --pt: 12px; --px: 14px; --pb: 36px; }
+    h1 { font-size: 31px; margin: 10px 0 3px; }
+    .sub { font-size: 15px; line-height: 1.35; margin-bottom: 10px; max-width: none; }
+    .chips { margin-bottom: 10px; }
+    .chips { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+    .chip { padding: 6px 0 6px 8px; }
+    .chip + .chip { padding-right: 4px; }
+    .chip span { font-size: 17px; margin-top: 0; }
+    canvas#cv { max-height: max(260px, calc(100vh - 262px)); max-height: max(260px, calc(100svh - 262px - env(safe-area-inset-top, 0px))); }
+    .tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 8px; border: 1px solid var(--rule); border-radius: 3px; background: #fff; }
+    .tools a { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 46px; padding: 4px 6px; font-size: 11.5px; line-height: 1.25; text-decoration: none; border-left: 1px solid var(--rule); }
+    .tools a:first-child { border-left: 0; }
+    .tools.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tools span.na { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 46px; padding: 4px 6px; font-size: 11.5px; line-height: 1.25; border-left: 1px solid var(--rule); }
+    .tools span.na:first-child { border-left: 0; }
+    .layout.past canvas#cv { max-height: max(260px, calc(100vh - 318px)); max-height: max(260px, calc(100svh - 318px - env(safe-area-inset-top, 0px))); }
+    .gal { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 18px 12px; margin-top: 14px; }
+    .gal b { font-size: 17px; margin-top: 7px; }
+    .gal small { font-size: 11px; }
+    #gallery .tools, #archive .tools { display: flex; border: 0; background: none; }
+    #gallery .tools a, #archive .tools a { border: 0; justify-content: flex-start; padding: 4px 0; text-decoration: underline; }
+    .stimp { margin-top: 20px; }
+    .result { margin-top: 20px; }
+    .share { font-size: 13px; }
+    footer { color: #6c6c64; }
+    footer a { color: #6c6c64; }
+  }
+  @media (max-width: 359px) {
+    .chip .x { display: none; }
+    .chip b { letter-spacing: .03em; }
+    .chip { padding-left: 6px; }
+    .chip small { font-size: 10.5px; }
+  }
+  /* short phones: the intro line gives its room to the green (the chips still say par) */
+  @media (max-width: 600px) and (max-height: 620px) and (orientation: portrait) {
+    .intro .sub { display: none; }
+    .chips { margin-top: 8px; }
+    canvas#cv { max-height: max(240px, calc(100vh - 218px)); max-height: max(240px, calc(100svh - 218px - env(safe-area-inset-top, 0px))); }
+    .layout.past canvas#cv { max-height: max(240px, calc(100vh - 274px)); max-height: max(240px, calc(100svh - 274px - env(safe-area-inset-top, 0px))); }
+  }
+
+  /* desktop: green on the left, everything else beside it, no scrolling */
+  @media (min-width: 960px) {
+    #play.wrap { max-width: 1240px; padding: 22px 32px 24px; }
+    .layout { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "stage intro" "stage side"; column-gap: 52px; margin-top: 18px; }
+    .stage { grid-area: stage; align-self: start; position: sticky; top: 22px; }
+    .intro { grid-area: intro; min-width: 0; max-width: 560px; }
+    .side { grid-area: side; min-width: 0; max-width: 560px; display: flex; flex-direction: column; }
+    .course { --ch: clamp(400px, min(calc(100vh - 104px), calc((100vw - 560px) * 1.15)), 800px); }
+    canvas#cv { height: var(--ch); width: calc(var(--ch) / 1.15); aspect-ratio: auto; max-height: none; }
+    h1 { margin-top: 0; font-size: clamp(42px, 4vw, 52px); }
+    #gallery h1, #archive h1 { margin-top: 24px; }
+    .sub { margin-bottom: 18px; }
+    .tools { margin-top: 0; }
+    .stimp { margin-top: 14px; }
+    .result { margin-top: 16px; }
+    .verdict { font-size: 32px; }
+    .measure { margin: 6px 0 12px; }
+    .share { font-size: 12.5px; line-height: 1.38; padding: 12px 14px; max-height: max(110px, calc(100vh - 500px)); overflow-y: auto; }
+    .picks:not([hidden]) + .share { max-height: max(110px, calc(100vh - 552px)); }
+    .layout.done .sub, .layout.done .stimp { display: none; }
+    footer { margin-top: auto; padding-top: 12px; border-top: 0; }
+    .side footer::before { content: ''; display: block; height: 1px; background: var(--rule); margin: 22px 0 12px; }
+  }
+
+  /* phones on their side: the green takes the full height, everything else sits beside it */
+  @media (orientation: landscape) and (max-height: 500px) and (max-width: 959px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+    #play.wrap { --lh: calc(100vh - 16px); --lw: min(calc(var(--lh) / 1.15), 52vw); position: relative; max-width: none; padding: 8px max(14px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
+    #play > .top { position: absolute; top: 10px; left: calc(max(14px, env(safe-area-inset-left, 0px)) + var(--lw) + 18px); right: max(14px, env(safe-area-inset-right, 0px)); }
+    .layout { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "stage intro" "stage side"; column-gap: 16px; margin-top: 0; }
+    .stage { grid-area: stage; align-self: start; position: sticky; top: 8px; }
+    .intro { grid-area: intro; min-width: 0; max-width: none; padding-top: 28px; }
+    .side { grid-area: side; min-width: 0; max-width: none; display: block; }
+    canvas#cv, .layout.past canvas#cv { width: var(--lw); height: calc(var(--lw) * 1.15); aspect-ratio: auto; max-height: none; }
+    #play > .top { gap: 8px; white-space: nowrap; }
+    #play > .top a { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    #play h1 { font-size: 27px; margin: 4px 0 8px; }
+    .intro .sub { display: none; }
+    .chips { grid-template-columns: minmax(0, 1fr) auto auto auto; margin-bottom: 8px; }
+    .chip { padding: 5px 0 5px 7px; }
+    .chip + .chip { padding-right: 3px; }
+    .chip span { font-size: 17px; margin-top: 0; }
+    .chip .x { display: none; }
+    #play .tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 0; border: 1px solid var(--rule); border-radius: 3px; background: #fff; }
+    #play .tools.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #play nav.tools { margin-top: 6px; }
+    #play .tools a, #play .tools span.na { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 44px; padding: 4px 3px; font-size: 11px; line-height: 1.25; text-decoration: none; border-left: 1px solid var(--rule); }
+    #play .tools > :first-child { border-left: 0; }
+    .stimp { margin-top: 14px; }
+    .result { margin-top: 14px; }
+    .verdict { font-size: 28px; }
+    .share { font-size: 13px; max-height: none; }
+    .pop-card { padding: 16px 22px 14px; }
+    .pop-card .verdict { font-size: 30px; }
+    .pop-card .measure { margin: 6px 0 12px; }
+    #gallery.wrap, #archive.wrap { --pt: 10px; }
+    #gallery h1, #archive h1 { font-size: 30px; margin: 8px 0 4px; }
+    #gallery .sub, #archive .sub { font-size: 15px; margin-bottom: 6px; max-width: none; }
+    .gal { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin-top: 10px; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) and (max-width: 600px) {
+    #play > .top { font-size: 11px; }
+    #play .chip span { font-size: 15px; }
+    #play .chip b { letter-spacing: .02em; }
+    #play .chip + .chip { padding-left: 5px; }
+  }
+  @supports (height: 100svh) {
+    @media (orientation: landscape) and (max-height: 500px) and (max-width: 959px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+      #play.wrap { --lh: calc(100svh - 16px - env(safe-area-inset-bottom, 0px)); }
+    }
+  }
+
+  /* fingers: bigger targets, and no hover styles that stick after a tap */
+  @media (pointer: coarse) {
+    .top a { display: inline-block; padding: 14px 0; margin: -14px 0; }
+    footer a, .stimp p a, .next a { padding: 13px 4px; margin: 0 -4px; }
+    .tools a { min-height: 44px; }
+    .row button, .row a.btn { min-height: 46px; }
+    .row a.btn { padding-top: 13px; }
+    .row a.alt { display: inline-block; padding: 14px 0; }
+    .pop-card a.alt { padding: 14px 0; margin: 4px 0 -10px; }
+    .share { -webkit-user-select: all; user-select: all; }     /* one long press takes the whole result */
+  }
+  @media (pointer: coarse) and (min-width: 601px) {
+    .tools a { padding: 14px 0; }
+  }
+  @media (hover: none) {
+    a:hover { color: var(--blue); }
+    .gal a:hover { color: var(--ink); }
+    .gal a:hover canvas { transform: none; }
+    button:hover { background: var(--ink); }
+    a.btn:hover { background: var(--ink); color: var(--paper); }
+    .row button#again:hover { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+    .pop-x:hover { background: none; color: var(--muted); }
+    button:active, a.btn:active { background: var(--maroon); color: var(--paper); }
+    .row button#again:active { background: transparent; color: var(--maroon); }
+    .tools a:active { background: var(--rule); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="play">
+  <div class="top"><a href="index.html">← Adidev Jhunjhunwala</a><span id="issue">No. 1 · Oct 30</span></div>
+
+  <div class="layout" id="layout">
+    <div class="intro">
+      <h1 id="title">Putt of the <em>Day</em></h1>
+      <p class="sub" id="sub">One ball, as many putts as it takes. Everyone gets the same green today.</p>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="stage">
+      <div class="course">
+        <canvas id="cv" role="img" aria-label="Putting green seen from above. Pull back anywhere on the green to aim, then release to putt toward the flag."></canvas>
+        <div class="power" aria-hidden="true"><span id="pw"></span><span id="pwr"></span></div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <div class="hint" id="hint">Pull back anywhere to aim, release to putt</div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="tools" id="tools"><a id="reset" href="#" role="button">Reset putt</a><a id="contours" href="#" role="button">Hide contours</a><a id="arrows" href="#" role="button">Show slope arrows</a><a id="fourth" href="?archive">Past Putts of the Day</a></div>
+
+      <section class="result" id="result">
+        <p class="verdict" id="verdict"></p>
+        <p class="measure" id="measure"></p>
+      </section>
+
+      <section class="stimp">
+        <div class="stimp-h"><b>Stimpmeter</b><span id="stimpLabel"></span></div>
+        <div class="ruler" id="ruler"></div>
+        <p id="stimpNote"></p>
+      </section>
+
+      <footer id="foot">
+        A new green every day. Missed one? <a href="?archive">Play the last ten days</a> or browse <a href="?gallery">all greens</a>.
+      </footer>
+    </div>
+  </div>
+
+  <div class="pop" id="pop">
+    <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="popVerdict">
+      <button class="pop-x" id="popClose" aria-label="Close">×</button>
+      <p class="verdict" id="popVerdict"></p>
+      <p class="measure" id="popMeasure"></p>
+    </div>
+  </div>
+</div>
+
+<div class="wrap wide" id="gallery">
+  <div class="top"><a href="index.html">← Adidev Jhunjhunwala</a><a href="putt.html">Today’s putt →</a></div>
+  <h1>Every <em>green</em></h1>
+  <div class="tools"><a href="?archive">Past Putts of the Day</a></div>
+  <div class="gal" id="gal"></div>
+</div>
+
+<div class="wrap wide" id="archive">
+  <div class="top"><a href="index.html">← Adidev Jhunjhunwala</a><a href="putt.html">Today’s putt →</a></div>
+  <h1>Past Putts of the <em>Day</em></h1>
+  <p class="sub">The daily greens from the last ten days, newest first, just as they played. Tap one to putt it.</p>
+  <div class="tools"><a href="?gallery">All greens</a></div>
+  <p class="empty" id="arcEmpty" hidden></p>
+  <div class="gal arc" id="arcList"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= utils ================= */
+  var qs = new URLSearchParams(location.search);
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+  function xmur3(str) {
+    var h = 1779033703 ^ str.length;
+    for (var i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+    h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909);
+    return (h ^ h >>> 16) >>> 0;
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var hex = function (h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; };
+  var hex2 = function (a) { return [hex(a[0]), hex(a[1])]; };
+
+  /* ================= themes ================= */
+  var THEMES = [
+    { n: 'Parkland', g: ['#3f8a4f', '#387c46'], f: ['#336f3f', '#2e6739'], r: ['#27572f', '#244f2b'], s: ['#e9ddb0', '#d9c993'], w: ['#4b8fb3', '#2d6288'], flag: '#8E1C30' },
+    { n: 'Links',    g: ['#74a04f', '#69964a'], f: ['#8ea559', '#869d54'], r: ['#bba96b', '#b2a064'], s: ['#ece3c3', '#dccfa4'], w: ['#6a929e', '#3f6b7a'], flag: '#1B4A73' },
+    { n: 'Desert',   g: ['#5e9d6c', '#53905f'], f: ['#80a66b', '#789e64'], r: ['#cc8a5c', '#c27f52'], s: ['#f1d9a7', '#e3c68c'], w: ['#4aa3b4', '#1f7488'], flag: '#8E1C30' },
+    { n: 'Midnight', g: ['#1f8160', '#1a7254'], f: ['#165f4b', '#135543'], r: ['#0e3b38', '#0b3231'], s: ['#9aa08c', '#80866f'], w: ['#1f5b8c', '#0f3556'], flag: '#ffd166', dark: true },
+    { n: 'Autumn',   g: ['#529a46', '#4a8e3f'], f: ['#91a040', '#88973b'], r: ['#b8672f', '#ac5d28'], s: ['#e2d19c', '#cdbb83'], w: ['#4f86a3', '#30607c'], flag: '#1B4A73' },
+    { n: 'Frost',    g: ['#6aa88a', '#609e80'], f: ['#9ec3b2', '#95bba9'], r: ['#d7e4e8', '#cddde2'], s: ['#f2eee2', '#e1dac8'], w: ['#76a6c9', '#4b7ca3'], flag: '#8E1C30' },
+    { n: 'Tropical', g: ['#30a96c', '#289d62'], f: ['#52bf8b', '#49b582'], r: ['#1c8266', '#187659'], s: ['#f5e8c2', '#e8d6a2'], w: ['#3ccad2', '#1b93a8'], flag: '#e8505b' },
+    { n: 'Azalea',   g: ['#5a9b64', '#508f5a'], f: ['#7aa064', '#729a5c'], r: ['#b86a84', '#ad607a'], s: ['#efe0c0', '#decba3'], w: ['#6a8fc4', '#40639a'], flag: '#1B4A73' }
+  ].map(function (t) {
+    return { n: t.n, g: hex2(t.g), f: hex2(t.f), r: hex2(t.r), s: hex2(t.s), w: hex2(t.w), flag: t.flag, dark: !!t.dark };
+  });
+
+  /* ================= geometry ================= */
+  function sdCap(x, y, c) {                       // capsule [ax,ay,bx,by,r]
+    var pax = x - c[0], pay = y - c[1], bax = c[2] - c[0], bay = c[3] - c[1];
+    var l2 = bax * bax + bay * bay, h = l2 > 0 ? clamp((pax * bax + pay * bay) / l2, 0, 1) : 0;
+    var dx = pax - bax * h, dy = pay - bay * h;
+    return Math.sqrt(dx * dx + dy * dy) - c[4];
+  }
+  function smin(a, b, k) { var h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; }
+  function sdSet(x, y, list, k) {
+    var d = 1e9;
+    for (var i = 0; i < list.length; i++) d = smin(d, sdCap(x, y, list[i]), k);
+    return d;
+  }
+  function circ(x, y, r) { return [x, y, x, y, r]; }
+  function cap(ax, ay, bx, by, r) { return [ax, ay, bx, by, r]; }
+
+  /* ================= archetypes ================= */
+  // each returns { lobes, sand, water, bowl } in feet, before rotation
+  var ARCHS = [
+    { n: 'Kidney', build: function (R, s) {
+      return { lobes: [circ(-9 * s, 0, 11 * s), circ(9 * s, 3 * s, 10 * s), circ(0, -7 * s, 8 * s)], sand: [circ(0, 10 * s, 5.5 * s)], water: [] };
+    } },
+    { n: 'Dumbbell', build: function (R, s) {
+      return { lobes: [circ(-14 * s, 0, 9 * s), circ(14 * s, 0, 9 * s), cap(-8 * s, 0, 8 * s, 0, 4 * s)], sand: [circ(0, 8 * s, 3.5 * s), circ(0, -8 * s, 3.5 * s)], water: [] };
+    } },
+    { n: 'Clover', build: function (R, s) {
+      var L = [circ(0, 0, 6 * s)];
+      for (var i = 0; i < 4; i++) { var a = i * Math.PI / 2 + R(-.15, .15); L.push(circ(Math.cos(a) * 9.5 * s, Math.sin(a) * 9.5 * s, 8.5 * s)); }
+      return { lobes: L, sand: [circ(15 * s, 15 * s, 4 * s)], water: [] };
+    } },
+    { n: 'Boomerang', build: function (R, s) {
+      return { lobes: [cap(-16 * s, -12 * s, -2 * s, -1 * s, 7 * s), cap(-2 * s, -1 * s, 16 * s, -10 * s, 7 * s)], sand: [circ(2 * s, -14 * s, 5 * s)], water: [circ(12 * s, 6 * s, 5 * s)] };
+    } },
+    { n: 'Ribbon', build: function (R, s) {
+      return { lobes: [cap(-6 * s, -24 * s, 8 * s, -12 * s, 6.5 * s), cap(8 * s, -12 * s, -8 * s, 0, 6.5 * s), cap(-8 * s, 0, 6 * s, 12 * s, 6.5 * s), cap(6 * s, 12 * s, -4 * s, 24 * s, 6.5 * s)],
+        sand: [circ(-16 * s, -6 * s, 4 * s), circ(16 * s, 4 * s, 4 * s)], water: [] };
+    } },
+    { n: 'Island', build: function (R, s) {
+      var W = [];
+      for (var i = 0; i < 7; i++) { var a = 0.5 + i * 0.62; W.push(circ(Math.cos(a) * 21 * s, Math.sin(a) * 21 * s, 7.5 * s)); }
+      return { lobes: [circ(0, 0, 14 * s), circ(-12 * s, 7 * s, 7.5 * s)], sand: [circ(8 * s, -12 * s, 4 * s), circ(-4 * s, 14 * s, 3.5 * s)], water: W };
+    } },
+    { n: 'Punchbowl', build: function (R, s) {
+      return { lobes: [circ(0, 0, 16 * s), cap(-4 * s, 12 * s, 4 * s, 20 * s, 6 * s)], sand: [circ(-16 * s, -10 * s, 4.5 * s), circ(16 * s, -8 * s, 4.5 * s)], water: [], bowl: true };
+    } },
+    { n: 'Horseshoe', build: function (R, s) {
+      var L = [];
+      for (var i = 0; i < 6; i++) {
+        var a0 = 0.7 + i * 0.85, a1 = 0.7 + (i + 1) * 0.85;
+        L.push(cap(Math.cos(a0) * 15 * s, Math.sin(a0) * 15 * s, Math.cos(a1) * 15 * s, Math.sin(a1) * 15 * s, 6.5 * s));
+      }
+      return { lobes: L, sand: [circ(0, 0, 7 * s)], water: [] };
+    } },
+    { n: 'Star', build: function (R, s) {
+      var L = [circ(0, 0, 7 * s)], rot = R(0, 1.2);
+      for (var i = 0; i < 5; i++) { var a = rot + i * 2 * Math.PI / 5; L.push(cap(0, 0, Math.cos(a) * 16 * s, Math.sin(a) * 16 * s, 5.5 * s)); }
+      return { lobes: L, sand: [], water: [] };
+    } },
+    { n: 'Amoeba', build: function (R, s) {
+      var L = [], n = 5 + Math.floor(R(0, 3));
+      for (var i = 0; i < n; i++) { var a = i * 2 * Math.PI / n + R(-.3, .3), d = R(6, 14) * s; L.push(circ(Math.cos(a) * d, Math.sin(a) * d, R(5.5, 9.5) * s)); }
+      L.push(circ(0, 0, 8 * s));
+      return { lobes: L, sand: [circ(R(-14, 14) * s, R(-14, 14) * s, 3.5 * s)], water: [circ(R(-17, 17) * s, R(-17, 17) * s, 4 * s)] };
+    } },
+    { n: 'Atoll', build: function (R, s) {
+      var L = [];
+      for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4; L.push(circ(Math.cos(a) * 15 * s, Math.sin(a) * 15 * s, 6.5 * s)); }
+      return { lobes: L, sand: [], water: [circ(0, 0, 8 * s)] };
+    } }
+  ];
+
+  /* ================= green generation ================= */
+  function makeGreen(key, force) {
+    force = force || {};
+    var rng = mulberry32(xmur3(key));
+    var R = function (a, b) { return a + (b - a) * rng(); };
+    var ai = Math.floor(rng() * ARCHS.length), ti = Math.floor(rng() * THEMES.length);
+    rng();                                      // unused draw, keeps each day's green unchanged
+    if (force.a != null) ai = clamp(+force.a | 0, 0, ARCHS.length - 1);
+    if (force.t != null) ti = clamp(+force.t | 0, 0, THEMES.length - 1);
+    var A = ARCHS[ai], T = THEMES[ti];
+    var scale = R(0.9, 1.12), mirror = rng() < 0.5 ? -1 : 1;
+    var b = A.build(R, scale);
+    var jit = function (c) { var j = R(-1.2, 1.2), k = R(-1.2, 1.2); return [c[0] + j, c[1] + k, c[2] + j, c[3] + k, c[4]]; };
+    var lobes = b.lobes.map(jit), sand = b.sand.slice(), water = b.water.slice();
+
+    // pick the rotation that best fills a portrait view
+    var rot = function (c, a) {
+      var ca = Math.cos(a), sa = Math.sin(a);
+      return [mirror * (c[0] * ca - c[1] * sa), c[0] * sa + c[1] * ca, mirror * (c[2] * ca - c[3] * sa), c[2] * sa + c[3] * ca, c[4]];
+    };
+    var box = function (list) {
+      var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      list.forEach(function (c) {
+        x0 = Math.min(x0, c[0] - c[4], c[2] - c[4]); x1 = Math.max(x1, c[0] + c[4], c[2] + c[4]);
+        y0 = Math.min(y0, c[1] - c[4], c[3] - c[4]); y1 = Math.max(y1, c[1] + c[4], c[3] + c[4]);
+      });
+      return { x0: x0, x1: x1, y0: y0, y1: y1 };
+    };
+    var cands = [];
+    for (var k = 0; k < 12; k++) {
+      var a = k * Math.PI / 6 + R(-0.12, 0.12), bb = box(lobes.concat(sand, water).map(function (c) { return rot(c, a); }));
+      cands.push({ a: a, sc: Math.abs(Math.log(((bb.y1 - bb.y0) / (bb.x1 - bb.x0)) / 1.15)) });
+    }
+    cands.sort(function (p, q) { return p.sc - q.sc; });
+    var ang = cands[Math.floor(rng() * 3)].a;
+    lobes = lobes.map(function (c) { return rot(c, ang); });
+    sand = sand.map(function (c) { return rot(c, ang); });
+    water = water.map(function (c) { return rot(c, ang); });
+    var bbox = box(lobes.concat(sand, water));
+    var bw = bbox.x1 - bbox.x0, bh = bbox.y1 - bbox.y0;
+
+    // organic wobble on every edge
+    var WA = R(0.8, 2.0), WK = R(0.26, 0.42), WP1 = R(0, 6.28), WP2 = R(0, 6.28);
+    var cx0 = (bbox.x0 + bbox.x1) / 2, cy0 = (bbox.y0 + bbox.y1) / 2;
+
+    var G = { name: A.n, arch: ai, themeIdx: ti, T: T, bbox: bbox, bw: bw, bh: bh, FR_W: 3.0 };
+    G.warp = function (x, y) { G.wx = x + WA * Math.sin(WK * y + WP1); G.wy = y + WA * Math.sin(WK * x + WP2); };
+    G.sdG = function (x, y) { return sdSet(x, y, lobes, 3); };
+    G.sdS = sand.length ? function (x, y) { return sdSet(x, y, sand, 2); } : function () { return 1e9; };
+    G.sdW = water.length ? function (x, y) { return sdSet(x, y, water, 2); } : function () { return 1e9; };
+
+    G.stimp = Math.round((8 + R(0, 5)) * 2) / 2;
+
+    // height map: tilt + broad humps and bowls + a couple of sharp ones
+    var gs = [], n = 3 + Math.floor(R(0, 3));
+    var tilt = R(1.6, 3.4) / 100, tang = R(0, 6.28), tx = tilt * Math.cos(tang), ty = tilt * Math.sin(tang);
+    for (var i = 0; i < n; i++) {
+      var sharp = i < 2, sg = sharp ? R(2.8, 4) : R(4.5, 9), sl = (sharp ? R(5, 8) : R(3, 6)) / 100;
+      gs.push({ x: cx0 + R(-0.35, 0.35) * bw, y: cy0 + R(-0.35, 0.35) * bh, s: sg, a: (rng() < 0.5 ? -1 : 1) * sl * sg / 0.607 });
+    }
+    if (b.bowl) gs.push({ x: cx0, y: cy0, s: 10, a: -0.034 * 10 / 0.607 * 1.1 });
+    G.height = function (x, y) {
+      var h = tx * x + ty * y;
+      for (var i = 0; i < gs.length; i++) { var g = gs[i], dx = x - g.x, dy = y - g.y; h += g.a * Math.exp(-(dx * dx + dy * dy) / (2 * g.s * g.s)); }
+      return h;
+    };
+    G.grad = function (x, y) {
+      var gx = tx, gy = ty;
+      for (var i = 0; i < gs.length; i++) {
+        var g = gs[i], dx = x - g.x, dy = y - g.y, e = g.a * Math.exp(-(dx * dx + dy * dy) / (2 * g.s * g.s)) / (g.s * g.s);
+        gx -= e * dx; gy -= e * dy;
+      }
+      G.gx = gx; G.gy = gy;
+    };
+    // scale against what a ball can hold at this speed: almost all of the green sits just under that
+    // limit, and a few spots go past it, where a ball keeps rolling
+    var slopes = [];
+    for (var yy = bbox.y0; yy <= bbox.y1; yy += 1.2) for (var xx = bbox.x0; xx <= bbox.x1; xx += 1.2) { G.warp(xx, yy); if (G.sdG(G.wx, G.wy) >= 0) continue; G.grad(xx, yy); slopes.push(Math.hypot(G.gx, G.gy)); }
+    slopes.sort(function (p, q) { return p - q; });
+    var hold = 18 / (23 * G.stimp);
+    var boost = Math.min(0.98 * hold / slopes[Math.floor(slopes.length * 0.95)], 1.35 * hold / slopes[slopes.length - 1]);
+    tx *= boost; ty *= boost; gs.forEach(function (g) { g.a *= boost; });
+    // 0 green, 1 fringe, 2 rough, 3 sand, 4 water
+    G.cls = function (x, y) {
+      G.warp(x, y);
+      var wx = G.wx, wy = G.wy;
+      if (G.sdW(wx, wy) < 0) return 4;
+      if (G.sdS(wx, wy) < 0) return 3;
+      var dg = G.sdG(wx, wy);
+      return dg < 0 ? 0 : dg < G.FR_W ? 1 : 2;
+    };
+
+    // pick ball + hole on the green
+    var pts = [], tees = [];                    // hole spots are gentle; the ball may start on a slope
+    for (var t = 0; t < 1400 && pts.length < 260; t++) {
+      var px = R(bbox.x0, bbox.x1), py = R(bbox.y0, bbox.y1);
+      G.warp(px, py);
+      if (G.sdG(G.wx, G.wy) > -1.8 || G.sdW(G.wx, G.wy) < 3 || G.sdS(G.wx, G.wy) < 2.2) continue;
+      G.grad(px, py);
+      var sm = Math.hypot(G.gx, G.gy);
+      if (sm <= 0.065) tees.push([px, py]);
+      if (sm <= Math.min(0.04, 0.65 * hold)) pts.push([px, py]);
+    }
+    var target = 20 + 22 * Math.sqrt(rng()), best = null, bestD = 1e9;
+    for (var q = 0; q < 900 && pts.length && tees.length; q++) {
+      var p1 = tees[Math.floor(rng() * tees.length)], p2 = pts[Math.floor(rng() * pts.length)], dd = Math.abs(Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) - target);
+      if (dd < bestD) {
+        G.grad(p1[0], p1[1]);
+        if (Math.hypot(G.gx, G.gy) > 0.95 * hold) continue;   // the ball could not sit still there
+        // prefer a clear line: no hazard or rough between ball and hole
+        var blk = 0;
+        for (var u = 0.04; u < 1 && !blk; u += 0.04) if (G.cls(p1[0] + (p2[0] - p1[0]) * u, p1[1] + (p2[1] - p1[1]) * u) > 1) blk = 100;
+        if (dd + blk < bestD) { bestD = dd + blk; best = [p1, p2]; }
+      }
+    }
+    if (!best) best = [[cx0, cy0 - 6], [cx0, cy0 + 6]];
+    G.start = { x: best[0][0], y: best[0][1] };
+    G.hole = { x: best[1][0], y: best[1][1] };
+    G.dist = Math.hypot(G.hole.x - G.start.x, G.hole.y - G.start.y);
+
+    return G;
+  }
+
+  /* ================= painting (cached static layer) ================= */
+  function paint(G, W, H, S, OX, OY, k, noLines) {
+    var w = Math.round(W * k), h = Math.round(H * k);
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var cx = c.getContext('2d'), img = cx.createImageData(w, h), d = img.data;
+    var T = G.T, px = 1 / (S * k), CS = 0.075, FRW = G.FR_W;
+    var cov = function (v) { return clamp(v / px + 0.5, 0, 1); };
+    for (var j = 0; j < h; j++) {
+      var y = (OY - (j + 0.5) / k) / S;
+      for (var i = 0; i < w; i++) {
+        var x = ((i + 0.5) / k - OX) / S;
+        G.warp(x, y);
+        var wx = G.wx, wy = G.wy;
+        var dg = G.sdG(wx, wy), ds = G.sdS(wx, wy), dw = G.sdW(wx, wy);
+        var nz = ((Math.imul(i, 374761393) ^ Math.imul(j, 668265263)) >>> 8 & 255) / 255 - 0.5;
+        var r = T.r[0][0] + nz * 16, g = T.r[0][1] + nz * 16, b = T.r[0][2] + nz * 16;
+        var a = cov(FRW - dg);
+        if (a > 0) { var fc = T.f[0]; r += (fc[0] + nz * 8 - r) * a; g += (fc[1] + nz * 8 - g) * a; b += (fc[2] + nz * 8 - b) * a; }
+        var ag = cov(-dg);
+        if (ag > 0) { var gc = T.g[0]; r += (gc[0] + nz * 6 - r) * ag; g += (gc[1] + nz * 6 - g) * ag; b += (gc[2] + nz * 6 - b) * ag; }
+        // contour lines are the only slope cue
+        if (!noLines && ag > 0) {
+          G.grad(x, y);
+          var gm = Math.hypot(G.gx, G.gy);
+          if (gm * px / CS > 1e-5) {
+            var vv = G.height(x, y) / CS, e = Math.abs(vv - Math.round(vv)), dpx = e / (gm * px / CS);
+            var ln = 1 - clamp((dpx - 0.3) / 0.8, 0, 1);
+            if (ln > 0) { var m = 1 - 0.24 * ln * ag; if (T.dark) { r += 40 * ln * ag; g += 40 * ln * ag; b += 40 * ln * ag; } else { r *= m; g *= m; b *= m; } }
+          }
+        }
+        var as = cov(-ds);
+        if (as > 0) {
+          var sc = T.s[(nz > 0) ? 0 : 1], rim = ds > -0.9 ? 0.84 + 0.16 * (-ds / 0.9) : 1;
+          r += (sc[0] * rim + nz * 20 - r) * as; g += (sc[1] * rim + nz * 20 - g) * as; b += (sc[2] * rim + nz * 20 - b) * as;
+        }
+        var aw = cov(-dw);
+        if (aw > 0) {
+          var wc = T.w[0], shore = dw > -0.55 ? 1.18 : 1;
+          var wr = wc[0] * shore, wg = wc[1] * shore, wb = wc[2] * shore;
+          r += (wr - r) * aw; g += (wg - g) * aw; b += (wb - b) * aw;
+        }
+        var o = (j * w + i) * 4;
+        d[o] = clamp(r, 0, 255); d[o + 1] = clamp(g, 0, 255); d[o + 2] = clamp(b, 0, 255); d[o + 3] = 255;
+      }
+    }
+    cx.putImageData(img, 0, 0);
+    return c;
+  }
+  function fitView(G, W, H) {
+    var m = 5.5, bw = G.bw + 2 * m, bh = G.bh + 2 * m;
+    var S = Math.min(W / bw, H / bh);
+    return { W: W, H: H, S: S, OX: W / 2 - S * (G.bbox.x0 + G.bbox.x1) / 2, OY: H / 2 + S * (G.bbox.y0 + G.bbox.y1) / 2 };
+  }
+  function kFor(W, H) { var k = Math.min(window.devicePixelRatio || 1, 2); while (W * H * k * k > 1.3e6 && k > 1) k -= 0.25; return Math.max(1, k); }
+
+  /* ================= days and saves ================= */
+  var START = '2026-10-30', PAR = 2, MAXP = 10, ARCHIVE_DAYS = 10;
+  // Par comes from PGA TOUR average putts to hole out (Broadie, 2011): 1.50 from 8 ft, 2.0 from 33 ft.
+  // Under 1.5 is a par 1, up to 2.0 a par 2, and past 33 ft (more than two putts on average) a par 3.
+  function parFor(ft) { var f = Math.round(ft); return f < 8 ? 1 : f <= 33 ? 2 : 3; }
+  function scoreName(n, par) {
+    var d = n - par;
+    return d === -2 ? 'Eagle' : d === -1 ? 'Birdie' : d === 0 ? 'Par' : d === 1 ? 'Bogey' : d === 2 ? 'Double bogey' : '+' + d;
+  }
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var utc = function (s) { var p = s.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); };
+  var localDay = function () { var n = new Date(); return n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()); };
+  var NOW = localDay();
+  var numberOf = function (s) { return Math.round((utc(s) - utc(START)) / 864e5) + 1; };   // < 1 before launch
+  var dayOf = function (n) { return new Date(utc(START) + (n - 1) * 864e5).toISOString().slice(0, 10); };
+  var shortDate = function (s) { return MONTHS[+s.slice(5, 7) - 1] + ' ' + (+s.slice(8, 10)); };
+  var longDate = function (s) { return shortDate(s) + (s.slice(0, 4) === NOW.slice(0, 4) ? '' : ', ' + s.slice(0, 4)); };
+  // the archive holds the days before today, no further back than ARCHIVE_DAYS or No. 1
+  var NEWEST = numberOf(NOW) - 1, OLDEST = Math.max(1, numberOf(NOW) - ARCHIVE_DAYS);
+  var dailyKey = function (s) { return 'putt-of-the-day:' + s; };
+  var isNum = function (v) { return typeof v === 'number' && isFinite(v); };
+  var count = function (v, lo) { return isNum(v) ? Math.max(lo, Math.floor(v)) : lo; };
+  var plural = function (n) { return n + (n === 1 ? ' putt' : ' putts'); };
+
+  /* ================= thumbnails ================= */
+  function thumb(G, cvs, W, k) {
+    var H = Math.round(W * 1.15), v = fitView(G, W, H);
+    var bg = paint(G, W, H, v.S, v.OX, v.OY, k);
+    cvs.width = bg.width; cvs.height = bg.height;
+    var x = cvs.getContext('2d'); x.drawImage(bg, 0, 0);
+    // hole + ball markers
+    x.fillStyle = '#0d1a12'; x.beginPath(); x.arc((v.OX + G.hole.x * v.S) * k, (v.OY - G.hole.y * v.S) * k, 4.2, 0, 7); x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.arc((v.OX + G.start.x * v.S) * k, (v.OY - G.start.y * v.S) * k, 3.6, 0, 7); x.fill();
+  }
+
+  /* ================= gallery ================= */
+  if (qs.has('gallery')) {
+    document.title = 'All greens · Putt of the Day';
+    document.getElementById('play').style.display = 'none';
+    document.getElementById('gallery').style.display = 'block';
+    var host = document.getElementById('gal');
+    var picks = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 9];
+    var jobs = picks.map(function (a, n) {
+      var t = (n * 5 + 2) % THEMES.length, p = n % 4, seed = 'gallery:' + n;
+      var link = document.createElement('a');
+      link.href = '?seed=' + encodeURIComponent(seed) + '&a=' + a + '&t=' + t + '&p=' + p;
+      link.innerHTML = '<canvas width="390" height="449" aria-hidden="true"></canvas><b>' + ARCHS[a].n + '</b><small>&nbsp;</small>';
+      host.appendChild(link);
+      return function () {
+        var G = makeGreen('seed:' + seed, { a: a, t: t, p: p });
+        thumb(G, link.firstChild, 260, 1.5);
+        link.querySelector('small').textContent = 'par ' + parFor(G.dist) + ' · stimp ' + G.stimp.toFixed(1) + ' · ' + Math.round(G.dist) + ' ft';
+      };
+    });
+    // painting a green is slow: one per task, so the page shows at once and stays responsive
+    (function paintNext() {
+      var job = jobs.shift();
+      if (!job) return;
+      setTimeout(function () { job(); paintNext(); }, 20);
+    })();
+    return;
+  }
+
+  /* ================= archive list ================= */
+  // what the player's save for a past day amounts to, read the same way the game restores it
+  function savedLine(date) {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem('potd4:' + dailyKey(date) + ':')); } catch (e) {}
+    if (!s || typeof s !== 'object' || Array.isArray(s)) return '';
+    var n = count(s.strokes, 0), tries = count(s.tries, 1), prior = count(s.prior, 0);
+    var log = Array.isArray(s.log) ? s.log : [], end = log[log.length - 1];
+    var holed = n > 0 && (!!s.holed || !!(s.done && end && end.hole));
+    var again = tries > 1 ? ' · attempt ' + tries : '';
+    if (holed) return 'Holed in ' + n + ' (' + scoreName(n, count(s.par, 2)).toLowerCase() + ')' + again;
+    if (n > 0 && (s.pickedUp || s.done || n >= MAXP)) return 'Picked up' + again;
+    return n + prior > 0 ? 'Unfinished · ' + plural(n + prior) + again : '';
+  }
+
+  if (qs.has('archive')) {
+    document.title = 'Past putts · Putt of the Day';
+    document.getElementById('play').style.display = 'none';
+    document.getElementById('archive').style.display = 'block';
+    (function () {
+      var list = document.getElementById('arcList');
+      if (NEWEST < OLDEST) {
+        var empty = document.getElementById('arcEmpty');
+        empty.textContent = 'No past putts yet. Each daily green moves here the next day, starting with No. 1.';
+        empty.hidden = false;
+        document.querySelector('#archive .sub').hidden = true;
+        return;
+      }
+      var cards = [];
+      for (var n = NEWEST; n >= OLDEST; n--) {
+        var date = dayOf(n), card = document.createElement('a');
+        card.href = '?d=' + date;
+        card.id = 'n' + n;
+        card.setAttribute('data-day', date);
+        card.innerHTML = '<canvas width="200" height="230" aria-hidden="true"></canvas><b>&nbsp;</b><small>No. ' + n + ' · ' + longDate(date) + '</small><small class="facts">&nbsp;</small><small class="res"></small>';
+        card.querySelector('.res').textContent = savedLine(date);
+        list.appendChild(card);
+        cards.push(card);
+      }
+      // painting a green is slow: one per task, so the page stays responsive meanwhile
+      var i = 0;
+      (function paintNext() {
+        var card = cards[i++];
+        if (!card) return;
+        setTimeout(paintNext, 30);
+        var G = makeGreen(dailyKey(card.getAttribute('data-day')));
+        thumb(G, card.firstChild, 200, 1.5);
+        card.querySelector('b').textContent = G.name;
+        card.querySelector('.facts').textContent = 'par ' + parFor(G.dist) + ' · ' + Math.round(G.dist) + ' ft · stimp ' + G.stimp.toFixed(1);
+      })();
+      // "Archive" on a past putt comes back to that putt's place in the list
+      var from = /^#n\d+$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+      if (from) from.scrollIntoView({ block: 'center' });
+      // the browser's Back button can restore this page as it was: reread the results
+      window.addEventListener('pageshow', function (e) {
+        if (!e.persisted) return;
+        cards.forEach(function (c) { c.querySelector('.res').textContent = savedLine(c.getAttribute('data-day')); });
+      });
+    })();
+    return;
+  }
+
+  /* ================= game ================= */
+  // ?d= opens a daily putt still in the archive. Anything else (not a real date, too old, before No. 1, today or later) is today's.
+  var day = (function () {
+    var q = qs.get('d');
+    if (q && /^\d{4}-\d{2}-\d{2}$/.test(q) && +q.slice(0, 4) >= 1000 && new Date(utc(q)).toISOString().slice(0, 10) === q && q >= dayOf(OLDEST) && q < NOW) return q;
+    return NOW;
+  })();
+  var number = numberOf(day);
+  var dateLabel = shortDate(day);
+  var seedParam = qs.get('seed');
+  // only today's daily putt can be copied; past days and seeded greens are for fun
+  var mode = seedParam ? 'practice' : day === NOW ? 'daily' : 'archive';
+  var daily = mode === 'daily';
+  var KEY = seedParam ? 'seed:' + seedParam : dailyKey(day);
+  // ?a= ?t= ?p= shape a seeded green only (so they can't make a rehearsal copy of a daily one), and count only as whole numbers
+  var qn = function (k) { var v = qs.get(k); return seedParam && v != null && /^-?\d{1,6}$/.test(v) ? v : null; };
+  var G = makeGreen(KEY, { a: qn('a'), t: qn('t'), p: qn('p') });
+  PAR = parFor(G.dist);
+  var saveKey = 'potd4:' + KEY + ':' + (qn('a') || '') + (qn('t') || '') + (qn('p') || '');
+
+  var HOLE = G.hole, HR = 2.125 / 12, FR = 18 / G.stimp, SLOPE_G = 23;
+  var MULT = [1, 1.9, 5, 11, 0];
+  var VMAX = Math.sqrt(2 * 1.8 * 80);   // fixed pull-to-speed map, so a faster green rolls farther for the same pull
+  var speedWord = G.stimp < 9 ? 'Slow' : G.stimp < 10.5 ? 'Medium' : G.stimp < 12 ? 'Fast' : 'Lightning';
+
+  document.getElementById('issue').textContent = seedParam ? 'Gallery green' : (number >= 1 ? 'No. ' + number : 'Preview') + ' · ' + (daily ? dateLabel : longDate(day));
+
+  /* page furniture for greens that aren't today's */
+  var onward = null;                            // where a finished past or practice green points next
+  (function () {
+    if (daily) return;
+    var byId = function (id) { return document.getElementById(id); };
+    var fourth = byId('fourth');
+    if (mode === 'practice') {
+      document.title = 'Practice green · Putt of the Day';
+      byId('title').innerHTML = 'Practice <em>green</em>';
+      byId('sub').textContent = 'One ball, as many putts as it takes. This one is just for fun. Par is ' + PAR + '.';
+      fourth.textContent = 'All greens'; fourth.href = '?gallery';
+      onward = { main: ['All greens', '?gallery'], alt: ['Today\u2019s putt', 'putt.html'] };
+      byId('foot').innerHTML = '<a href="putt.html">Today\u2019s putt</a> · <a href="?archive">Past Putts of the Day</a>';
+      return;
+    }
+    document.title = 'No. ' + number + ' · Past Putts of the Day';
+    byId('title').innerHTML = 'Past Putt of the <em>Day</em>';
+    byId('sub').textContent = 'The putt of the day for ' + longDate(day) + ', on the same green. Just for fun. Par is ' + PAR + '.';
+    fourth.parentNode.removeChild(fourth);
+    byId('layout').classList.add('past');        // phones: leave room for the archive row under the green
+    byId('tools').classList.add('three');
+    var back = '?archive#n' + number, newer = number < NEWEST;
+    var link = function (text, href) { return '<a href="' + href + '">' + text + '</a>'; };
+    var none = function (text) { return '<span class="na" aria-hidden="true">' + text + '</span>'; };
+    var nav = document.createElement('nav');
+    nav.className = 'tools'; nav.setAttribute('aria-label', 'Past Putts of the Day');
+    nav.innerHTML = (number > OLDEST ? link('← No. ' + (number - 1), '?d=' + dayOf(number - 1)) : none('← Older')) +
+      link('Past Putts', back) + link('Today\u2019s putt', 'putt.html') +
+      (newer ? link('No. ' + (number + 1) + ' →', '?d=' + dayOf(number + 1)) : none('Newer →'));
+    byId('tools').parentNode.insertBefore(nav, byId('result'));
+    onward = { main: newer ? ['Next putt: No. ' + (number + 1) + ' →', '?d=' + dayOf(number + 1)] : ['Today\u2019s putt →', 'putt.html'], alt: ['Back to past putts', back] };
+    byId('foot').innerHTML = '<a href="' + back + '">Past Putts of the Day</a> · <a href="?gallery">All greens</a>';
+  })();
+  var onwardHtml = function (cls) { return '<a class="btn ' + cls + '" href="' + onward.main[1] + '">' + onward.main[0] + '</a>'; };
+  var altHtml = function () { return '<a class="alt" href="' + onward.alt[1] + '">' + onward.alt[0] + '</a>'; };
+  // the copy controls and countdown are only ever built for today's putt
+  document.getElementById('result').insertAdjacentHTML('beforeend', daily
+    ? '<div class="picks" id="picks" hidden></div><pre class="share" id="share"></pre><div class="row"><button id="copy">Copy result</button><span class="next">Next green in <b id="cd">--:--:--</b></span></div>'
+    : '<div class="row">' + onwardHtml('') + '<button id="again" type="button">Putt again</button>' + altHtml() + '</div>');
+  document.querySelector('.pop-card').insertAdjacentHTML('beforeend', daily
+    ? '<div class="picks" id="popPicks" hidden></div><button id="popCopy" class="pop-main">Copy result</button>'
+    : onwardHtml('pop-main') + altHtml());
+  var chipEl = document.getElementById('chips');
+  function drawChips() {
+    var cells = [
+      ['Green', G.name, 'par ' + PAR],
+      ['Distance', Math.round(G.dist) + ' ft', 'first putt'],
+      ['Stimp', G.stimp.toFixed(1), speedWord.toLowerCase()],
+      ['Putts', String(strokes), tries > 1 ? (prior + strokes) + ' total' : 'this round']
+    ];
+    chipEl.innerHTML = cells.map(function (c) { return '<div class="chip"><b>' + c[0] + '</b><span>' + c[1] + '</span><small>' + c[2] + '</small></div>'; }).join('');
+  }
+
+  /* stimpmeter widget */
+  (function () {
+    var el = document.getElementById('ruler'), max = 14, pct = function (v) { return 34 + (v / max) * (el.clientWidth - 34); };
+    var html = '<svg class="ramp" viewBox="0 0 38 26"><path d="M2 3 L34 22" stroke="#191A1B" stroke-width="2.2" stroke-linecap="round"/><path d="M2 3 L34 22" stroke="#d8d7ce" stroke-width="5" stroke-linecap="round" opacity=".5"/></svg><div class="bar"></div>';
+    for (var v = 0; v <= max; v += 2) html += '<span class="tick" data-v="' + v + '">' + v + '</span>';
+    html += '<div class="flag" data-v="' + G.stimp + '"></div><div class="ball" id="rball"></div>';
+    el.innerHTML = html;
+    var rolled = false;
+    function layout() {
+      [].forEach.call(el.querySelectorAll('[data-v]'), function (n) { n.style.left = pct(+n.getAttribute('data-v')) + 'px'; });
+      if (rolled) { var b = document.getElementById('rball'); b.style.transition = 'none'; b.style.left = (pct(G.stimp) - 6) + 'px'; }
+    }
+    function roll() {
+      var b = document.getElementById('rball'); b.style.transition = 'none'; b.style.left = '30px'; void b.offsetWidth;
+      b.style.transition = ''; b.style.left = (pct(G.stimp) - 6) + 'px'; rolled = true;
+    }
+    layout(); window.addEventListener('resize', layout);
+    document.getElementById('stimpLabel').innerHTML = G.stimp.toFixed(1) + ' ft · <i>' + speedWord.toLowerCase() + '</i>';
+    document.getElementById('stimpNote').innerHTML = 'Rolled off a standard ramp, a ball stops ' + G.stimp.toFixed(1) + ' ft out on this green. The fringe plays about half as fast, rough and sand slower still. <a id="rollAgain" href="#" role="button">roll again</a>';
+    document.getElementById('rollAgain').addEventListener('click', function (e) { e.preventDefault(); roll(); });
+    setTimeout(roll, 500);
+  })();
+
+  /* canvas + static layer */
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var V = null, bg = null, dpr = 1, bgId = 0;
+  function fit(force) {
+    var r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+    if (!r.width || !r.height) return;
+    // a phone's address bar fires resize without changing the canvas: skip the costly repaint
+    if (!force && bg && V.W === r.width && V.H === r.height && d === dpr) return;
+    dpr = d;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    V = fitView(G, r.width, r.height);
+    bg = paint(G, V.W, V.H, V.S, V.OX, V.OY, kFor(V.W, V.H), !showContours);
+    bgId++;
+    wake();
+  }
+  var sx = function (x) { return V.OX + x * V.S; }, sy = function (y) { return V.OY - y * V.S; };
+
+  /* state */
+  var ball = { x: G.start.x, y: G.start.y, vx: 0, vy: 0 };
+  var rest = { x: G.start.x, y: G.start.y };
+  var trails = [], cur = [], log = [], strokes = 0;
+  var tries = 1, prior = 0, finishT = 0;       // resets: attempt number and putts spent on earlier attempts
+  var rounds = [], pick = 'last';              // every finished round today, and which one to copy
+  var state = 'ready', aim = null, holed = false, sink = 0, last = 0, simT = 0, showArrows = false, pickedUp = false;
+
+  function save() {
+    try { localStorage.setItem(saveKey, JSON.stringify({ x: rest.x, y: rest.y, log: log, trails: trails, strokes: strokes, tries: tries, prior: prior, par: PAR, rounds: rounds, done: state === 'done', holed: holed, pickedUp: pickedUp })); } catch (e) {}
+  }
+  var toastT = 0;
+  function toast(msg) {
+    var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 2200);
+  }
+
+  /* input */
+  // A mouse keeps the simple map: full power at 42% of the green's height.
+  // A finger gets a longer pull with a gentler start, so short putts are not decided by a few pixels:
+  // the first DEAD px do nothing (slide back there to cancel), and speed grows slowly at first, faster later.
+  // Full power is the same ball speed either way.
+  var DEAD = 18, SOFT = 0.035, ROOM_MIN = 64;
+  function fullPull(touch) { return touch ? clamp(V.H * 0.42, 180, 200) : V.H * 0.42; }
+  // how far a finger can travel from where it started, heading the way it is heading, before it runs off the screen
+  function roomFor(a, ux, uy) {
+    var vv = window.visualViewport, left = vv ? vv.offsetLeft : 0, top = vv ? vv.offsetTop : 0;
+    var right = left + (vv ? vv.width : window.innerWidth), bottom = top + (vv ? vv.height : window.innerHeight), t = 1e9;
+    if (ux > 0) t = Math.min(t, (right - 12 - a.x0) / ux); else if (ux < 0) t = Math.min(t, (left + 12 - a.x0) / ux);
+    if (uy > 0) t = Math.min(t, (bottom - 20 - a.y0) / uy); else if (uy < 0) t = Math.min(t, (top + 8 - a.y0) / uy);
+    return Math.max(0, t);
+  }
+  function powerOf(a) {
+    var dx = a.x1 - a.x0, dy = a.y1 - a.y0, d = Math.hypot(dx, dy), D = fullPull(a.touch);
+    a.cramped = false;
+    if (!a.touch) return Math.min(1, d / D);
+    if (d <= 0) return 0;
+    var room = roomFor(a, dx / d, dy / d), avail = Math.max(room, ROOM_MIN);
+    if (avail < D) {                            // near an edge: the same feel for the first half of the room, then power builds faster
+      var knee = avail / 2;
+      if (d > knee) d = knee + (d - knee) * (D - knee) / (avail - knee);
+      a.cramped = room < ROOM_MIN;
+    }
+    return d <= DEAD ? 0 : Math.min(1, (d - DEAD) / (D - DEAD));
+  }
+  function speedOf(p, touch) {
+    return touch ? VMAX * (SOFT + (1 - SOFT) * (p + p * p * p) / 2) : VMAX * Math.pow(p, 1.3);
+  }
+  function flatRoll(p, touch) { var v = speedOf(p, touch); return v * v / (2 * FR); }
+  function say(left, right) { document.getElementById('pw').textContent = left; document.getElementById('pwr').textContent = right; }
+  function readout() {
+    var pw = powerOf(aim);
+    if (aim.touch ? pw <= 0 : pw <= 0.03) { say(aim.touch && aim.out ? 'Release to cancel' : '', ''); return; }
+    aim.out = true;
+    var ft = flatRoll(pw, aim.touch), n = ft.toFixed(aim.touch && ft < 9.95 ? 1 : 0), narrow = aim.touch && V.W < 430;
+    say('Power ' + Math.round(pw * 100) + '%', aim.cramped && pw < 0.95 ? 'start further in for more' : narrow ? '~' + n + ' ft on flat' : 'rolls ~' + n + ' ft on a flat green');
+  }
+  var aimId = null;                             // only the pointer that started the pull can steer or release it
+  cv.addEventListener('pointerdown', function (e) {
+    if (!V || state !== 'ready' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    var r = cv.getBoundingClientRect();
+    aim = { x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY, cx: e.clientX - r.left, cy: e.clientY - r.top, touch: e.pointerType !== 'mouse', out: false, cramped: false };
+    state = 'aiming'; aimId = e.pointerId;
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    document.getElementById('hint').classList.add('off');
+    document.getElementById('toast').classList.remove('on');    // it would sit over the power readout
+    wake();
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (state !== 'aiming' || e.pointerId !== aimId) return;
+    aim.x1 = e.clientX; aim.y1 = e.clientY;
+    readout(); wake();
+  });
+  function release(fire) {
+    if (state !== 'aiming') return;
+    var touch = aim.touch, out = aim.out, pw = powerOf(aim), dx = aim.x0 - aim.x1, dy = -(aim.y0 - aim.y1), n = Math.hypot(dx, dy);
+    say('', '');
+    aim = null; aimId = null; wake();
+    if (!fire || n === 0 || (touch ? pw <= 0 : pw < 0.04)) {
+      state = 'ready';
+      if (touch && out) toast('Pull cancelled');
+      if (!strokes && !prior) document.getElementById('hint').classList.remove('off');
+      return;
+    }
+    shoot(dx / n, dy / n, pw, touch);
+  }
+  cv.addEventListener('pointerup', function (e) { if (e.pointerId === aimId) release(true); });
+  cv.addEventListener('pointercancel', function (e) { if (e.pointerId === aimId) release(false); });   // an interrupted pull is not a putt
+  // a pull whose pointer capture is lost without a pointerup (or the window losing focus) would otherwise stay 'aiming' for good
+  cv.addEventListener('lostpointercapture', function (e) { if (e.pointerId === aimId) release(false); });
+  window.addEventListener('blur', function () { release(false); });
+  // a second finger anywhere calls the pull off
+  document.addEventListener('pointerdown', function (e) {
+    if (state === 'aiming' && aim.touch && e.pointerType !== 'mouse' && e.pointerId !== aimId) { aim.out = true; release(false); }
+  });
+  // iOS Safari: no page zoom from fingers on the green, or while a pull is on
+  document.addEventListener('gesturestart', function (e) { if (state === 'aiming' || cv.parentNode.contains(e.target)) e.preventDefault(); });
+  cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  cv.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });          // for browsers that ignore touch-action
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' && e.key !== 'Esc') return;
+    if (popOpen()) closePop(); else release(false);
+  });
+  if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) document.getElementById('hint').innerHTML = 'Pull back, release to putt.<br>Slide back to cancel.';
+  // links acting as buttons should answer to the space bar too
+  [].forEach.call(document.querySelectorAll('a[role="button"]'), function (a) {
+    a.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); a.click(); } });
+  });
+  var showContours = true;
+  try { showContours = localStorage.getItem('potd:contours') !== 'off'; } catch (e) {}
+  var contourBtn = document.getElementById('contours');
+  function labelContours() { contourBtn.textContent = showContours ? 'Hide contours' : 'Show contours'; }
+  labelContours();
+  contourBtn.addEventListener('click', function (e) {
+    e.preventDefault(); showContours = !showContours; labelContours();
+    try { localStorage.setItem('potd:contours', showContours ? 'on' : 'off'); } catch (err) {}
+    setTimeout(function () { fit(true); }, 30);   // let the tap register before the repaint
+  });
+  document.getElementById('arrows').addEventListener('click', function (e) {
+    e.preventDefault(); showArrows = !showArrows; this.textContent = showArrows ? 'Hide slope arrows' : 'Show slope arrows';
+    wake();
+  });
+
+  function shoot(ux, uy, pw, touch) {
+    var v = speedOf(pw, touch);
+    ball.vx = ux * v; ball.vy = uy * v; simT = 0;
+    cur = [pt()]; state = 'rolling'; last = performance.now(); acc = 0;
+    strokes++; drawChips(); save();             // saved now so a reload mid-roll can't take the putt back
+    wake();
+  }
+
+  /* physics */
+  var DT = 1 / 240, acc = 0, fcount = 0;
+  var LIE = ['', 'On the fringe · ', 'In the rough · ', 'In the sand · '];
+  function pt() { return [Math.round(ball.x * 100) / 100, Math.round(ball.y * 100) / 100]; }   // trail points at 0.01 ft keep the saved round small
+  function step() {
+    var cls = G.cls(ball.x, ball.y);
+    if (cls === 4) return penalty('Splash! +1 stroke, back to your last spot');
+    if (ball.x < G.bbox.x0 - 10 || ball.x > G.bbox.x1 + 10 || ball.y < G.bbox.y0 - 10 || ball.y > G.bbox.y1 + 10) return penalty('Out of bounds! +1 stroke, back to your last spot');
+    var fr = FR * MULT[cls], sp = Math.hypot(ball.vx, ball.vy);
+    if (sp > 0) { var dd = Math.min(sp, fr * DT); ball.vx -= ball.vx / sp * dd; ball.vy -= ball.vy / sp * dd; }
+    G.grad(ball.x, ball.y);
+    var ax = -SLOPE_G * G.gx, ay = -SLOPE_G * G.gy;
+    ball.vx += ax * DT; ball.vy += ay * DT;
+    ball.x += ball.vx * DT; ball.y += ball.vy * DT; simT += DT;
+    if ((++fcount & 3) === 0) cur.push(pt());
+    sp = Math.hypot(ball.vx, ball.vy);
+    var dh = Math.hypot(ball.x - HOLE.x, ball.y - HOLE.y);
+    if (dh < HR && cls <= 2 && sp < 2.8 * (1 - 0.6 * dh / HR)) { ball.x = HOLE.x; ball.y = HOLE.y; holed = true; return stop(true); }
+    if ((sp < 0.08 && Math.hypot(ax, ay) < fr) || simT > 25) stop(false);
+  }
+  function penalty(msg) {
+    strokes = Math.min(strokes + 1, MAXP); cur.push(pt()); trails.push(cur); cur = [];
+    log.push({ pen: true }); toast(msg);
+    ball.x = rest.x; ball.y = rest.y; ball.vx = ball.vy = 0; state = 'ready';
+    drawChips(); finishIfCapped(); save();
+  }
+  function stop(inHole) {
+    ball.vx = ball.vy = 0; cur.push(pt()); trails.push(cur); cur = [];
+    var rem = Math.hypot(ball.x - HOLE.x, ball.y - HOLE.y);
+    log.push({ rem: inHole ? 0 : rem, hole: inHole });
+    rest.x = ball.x; rest.y = ball.y; drawChips();
+    if (inHole) finish(650);
+    else {
+      state = 'ready'; finishIfCapped();
+      if (state === 'ready') toast(LIE[G.cls(ball.x, ball.y)] + fmtDist(rem) + ' to go');
+    }
+    save();
+  }
+  function finishIfCapped() { if (state !== 'done' && strokes >= MAXP) { pickedUp = true; state = 'done'; finish(300); } }
+  function record() {
+    if (!rounds.some(function (r) { return r.a === tries; })) rounds.push({ a: tries, s: strokes, x: pickedUp, t: prior + strokes, log: log.slice() });
+    if (rounds.length > 30) rounds.splice(1, rounds.length - 30);   // always keep the first
+    pick = 'last';
+  }
+  function finish(delay) { state = 'done'; record(); save(); clearTimeout(finishT); finishT = setTimeout(function () { showResult(true); }, delay); }
+
+  /* drawing */
+  function drawHoleFlag() {
+    var x = sx(HOLE.x), y = sy(HOLE.y), r = Math.max(HR * V.S, 5.5), T = THEMES[G.themeIdx];
+    ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.arc(x, y + 1, r + 2.5, 0, 7); ctx.fill();
+    ctx.fillStyle = '#0b140e'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r + 1, 0, 7); ctx.stroke();
+    return T;
+  }
+  function drawFlag(T) {
+    var x = sx(HOLE.x), y = sy(HOLE.y), top = y - Math.min(V.H * 0.15, 50);
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 2, top); ctx.stroke();
+    ctx.fillStyle = T.flag; ctx.beginPath(); ctx.moveTo(x + 2, top); ctx.lineTo(x + 23, top + 7); ctx.lineTo(x + 2, top + 14); ctx.closePath(); ctx.fill();
+  }
+  function drawBall(x, y, kk) {
+    var r = Math.max(0.07 * V.S, 4.2) * kk;
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(sx(x) + 1.5, sy(y) + 2, r, r * 0.9, 0, 0, 7); ctx.fill();
+    var g = ctx.createRadialGradient(sx(x) - r * .35, sy(y) - r * .4, r * .1, sx(x), sy(y), r);
+    g.addColorStop(0, '#fff'); g.addColorStop(1, '#d9d9d1');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx(x), sy(y), r, 0, 7); ctx.fill();
+  }
+  function drawTrails() {
+    var all = trails.concat(cur.length ? [cur] : []);
+    all.forEach(function (tr, idx) {
+      if (tr.length < 2) return;
+      ctx.strokeStyle = 'rgba(255,255,255,' + (idx === all.length - 1 ? 0.55 : 0.28) + ')'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(sx(tr[0][0]), sy(tr[0][1]));
+      for (var i = 1; i < tr.length; i++) ctx.lineTo(sx(tr[i][0]), sy(tr[i][1]));
+      ctx.stroke();
+    });
+  }
+  function drawArrows() {
+    var st = 3.4, x0 = Math.floor((-V.OX / V.S) / st) * st, x1 = (V.W - V.OX) / V.S, y0 = Math.floor(((V.OY - V.H) / V.S) / st) * st, y1 = V.OY / V.S;
+    ctx.lineCap = 'round';
+    for (var pass = 0; pass < 2; pass++) {
+    ctx.lineWidth = pass ? 1.6 : 3.4; ctx.strokeStyle = pass ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.25)';
+    for (var gx = x0; gx < x1; gx += st) for (var gy = y0; gy < y1; gy += st) {
+      if (G.cls(gx, gy) !== 0) continue;
+      G.grad(gx, gy); var m = Math.hypot(G.gx, G.gy); if (m < 1e-4) continue;
+      var ux = -G.gx / m, uy = -G.gy / m, L = Math.min(24, 5 + m * 280), x = sx(gx), y = sy(gy), a = Math.atan2(-uy, ux);
+      var ex = x + ux * L / 2, ey = y - uy * L / 2;
+      ctx.beginPath(); ctx.moveTo(x - ux * L / 2, y + uy * L / 2); ctx.lineTo(ex, ey);
+      ctx.moveTo(ex - Math.cos(a - .5) * 4.5, ey - Math.sin(a - .5) * 4.5); ctx.lineTo(ex, ey); ctx.lineTo(ex - Math.cos(a + .5) * 4.5, ey - Math.sin(a + .5) * 4.5); ctx.stroke();
+    }
+    }
+  }
+  function drawAim() {
+    if (state !== 'aiming' || !aim) return;
+    var pw = powerOf(aim);
+    if (aim.touch) {                            // where the finger started: back inside this ring cancels
+      ctx.beginPath(); ctx.arc(aim.cx, aim.cy, DEAD, 0, 7);
+      if (pw <= 0 && aim.out) { ctx.fillStyle = 'rgba(232,80,91,0.35)'; ctx.fill(); }
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    if (aim.touch ? pw <= 0 : pw < 0.03) return;
+    var dx = aim.x0 - aim.x1, dy = aim.y0 - aim.y1, n = Math.hypot(dx, dy), bx = sx(ball.x), by = sy(ball.y), L = Math.min(flatRoll(pw, aim.touch) * V.S, V.H * 1.2);
+    ctx.setLineDash([2, 7]); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + dx / n * L, by + dy / n * L); ctx.stroke(); ctx.setLineDash([]);
+    var D = fullPull(aim.touch), pb = aim.touch ? DEAD + pw * (D - DEAD) : Math.min(n, D);
+    ctx.strokeStyle = 'rgba(232,80,91,0.95)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - dx / n * pb, by - dy / n * pb); ctx.stroke();
+  }
+  var lastSig = '', frame = 0;
+  // frames are only requested while something is changing, which spares a phone's battery
+  function wake() { if (!frame) frame = requestAnimationFrame(render); }
+  function render(now) {
+    frame = 0;
+    if (!bg) { fit(); if (!bg) { wake(); return; } }        // canvas had no size yet (hidden at load): try again next frame
+    if (state === 'rolling' || (holed && sink < 1)) wake();  // first, so one bad frame can't end the animation
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (state === 'rolling') {
+      acc += Math.min((now - last) / 1000, 0.05) * 1.5; last = now;
+      while (acc >= DT && state === 'rolling') { step(); acc -= DT; }
+    }
+    if (holed && sink < 1) sink = Math.min(1, sink + 0.06);
+    // nothing moved since the last frame: leave the canvas alone
+    var sig = [state, ball.x, ball.y, sink, showArrows, bgId, trails.length, log.length, aim ? aim.x1 + ',' + aim.y1 : ''].join('|');
+    if (sig === lastSig) return;
+    lastSig = '';                               // stays dirty if a draw below throws
+    ctx.drawImage(bg, 0, 0, V.W, V.H);
+    if (showArrows) drawArrows();
+    drawTrails();
+    var T = drawHoleFlag();
+    // ring where the first putt started
+    if (log.length || state !== 'ready') { ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(sx(G.start.x), sy(G.start.y), 6, 0, 7); ctx.stroke(); }
+    drawBall(ball.x, ball.y, holed ? 1 - sink : 1);
+    drawFlag(T); drawAim();
+    lastSig = sig;
+  }
+  // a canvas the browser dropped while the tab was in the background comes back blank: repaint it
+  cv.addEventListener('contextrestored', function () { lastSig = ''; fit(true); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) release(false); else { lastSig = ''; wake(); } });
+  window.addEventListener('pageshow', function () { lastSig = ''; if (bg) wake(); });
+
+  /* result + share */
+  function fmtDist(ft) {
+    var inch = Math.round(ft * 12);
+    if (inch < 12) return inch + ' in';
+    var f = Math.floor(inch / 12), i = inch % 12;
+    return f + ' ft' + (i ? ' ' + i + ' in' : '');
+  }
+  // Wordle-style: one row per putt, in order; the closer it finished, the further the row fills
+  function puttRows(lg) {
+    return lg.map(function (l) {
+      if (l.pen) return '🟦🟦🟦🟦🟦 penalty';
+      if (l.hole) return '🟩🟩🟩🟩⛳';
+      var n = l.rem >= 15 ? 1 : l.rem >= 6 ? 2 : l.rem >= 2 ? 3 : 4;
+      return new Array(n + 1).join('🟩') + new Array(6 - n).join('⬜') + ' ' + fmtDist(l.rem);
+    }).join('\n');
+  }
+  function scoreText(r) {
+    return (r.x ? 'X' : plural(r.s) + ' (' + scoreName(r.s, PAR).toLowerCase() + ')') + ' · par ' + PAR;
+  }
+  // several rounds on one line each: a single square per putt
+  function roundLine(r) {
+    return 'Round ' + r.a + (r.a < 10 ? '  ' : ' ') + r.log.map(function (l) {
+      return l.pen ? '💦' : l.hole ? '⛳' : l.rem >= 15 ? '🟥' : l.rem >= 6 ? '🟧' : l.rem >= 2 ? '🟨' : '🟩';
+    }).join('') + '  ' + (r.x ? 'X' : r.s);
+  }
+  function bestRound() {
+    return rounds.reduce(function (b, r) { return (r.x ? 99 : r.s) < (b.x ? 99 : b.s) ? r : b; });
+  }
+  function buildShare() {
+    if (!rounds.length) return;
+    var title = 'Putt of the Day #' + (number >= 1 ? number : 'preview') + '  ', lines;
+    if (pick === 'all' && rounds.length > 1) {
+      var shown = rounds.slice(-8), cut = rounds.length > shown.length ? ' (last ' + shown.length + ' shown)' : '';
+      lines = [title + rounds.length + ' rounds' + cut, ''].concat(shown.map(roundLine), ['', 'best: ' + scoreText(bestRound())]);
+    } else {
+      var r = pick === 'first' ? rounds[0] : pick === 'best' ? bestRound() : rounds[rounds.length - 1];
+      lines = [title + scoreText(r), '', puttRows(r.log)];
+      if (r.a > 1) lines.push('', 'attempt ' + r.a + ' · ' + r.t + ' putts total');
+    }
+    shareText = lines.concat(['', 'https://ajhun.com/putt.html']).join('\n');
+    document.getElementById('share').textContent = shareText;
+    ['picks', 'popPicks'].forEach(function (id) {
+      var el = document.getElementById(id);
+      el.hidden = rounds.length < 2;
+      [].forEach.call(el.children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-pick') === pick)); });
+    });
+  }
+  function scoreWord() {
+    if (pickedUp) return ['Picked <em>up.</em>', 'Ten and out'];
+    var name = scoreName(strokes, PAR), words = name.split(' ');
+    var head = name.charAt(0) === '+' ? '<em>' + plural(strokes) + '.</em>' : words.length > 1 ? words[0] + ' <em>' + words[1] + '.</em>' : '<em>' + name + '.</em>';
+    return [head, 'Holed in ' + plural(strokes) + ' · par ' + PAR];
+  }
+  function showResult(fresh) {
+    var w = scoreWord();
+    document.getElementById('verdict').innerHTML = w[0];
+    var again = tries > 1 ? 'Attempt ' + tries + ' · ' + (prior + strokes) + ' putts in total' : '';
+    document.getElementById('measure').textContent = w[1] + ' · ' + G.name + ' · stimp ' + G.stimp.toFixed(1) + (again ? ' · ' + again : '');
+    if (daily) buildShare();
+    document.getElementById('result').classList.add('on');
+    document.getElementById('layout').classList.add('done');
+    document.getElementById('hint').classList.add('off');
+    if (!fresh) return;                         // a reload of a finished round shows the card only
+    if (holed) {
+      document.getElementById('popVerdict').innerHTML = w[0];
+      document.getElementById('popMeasure').textContent = w[1] + (again ? ' · ' + again : '');
+      popEl.classList.add('on');
+      try { popEl.querySelector('.pop-main').focus(); } catch (e) {}
+    } else {
+      var el = document.getElementById('result');
+      try { if (el.getBoundingClientRect().bottom > window.innerHeight) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
+  }
+  /* hole-out pop-up: verdict + copy, closed by the x, a tap outside, or Escape */
+  var popEl = document.getElementById('pop');
+  function popOpen() { return popEl.classList.contains('on'); }
+  function closePop() { popEl.classList.remove('on'); }
+  popEl.addEventListener('click', function (e) { if (e.target === popEl) closePop(); });
+  document.getElementById('popClose').addEventListener('click', closePop);
+  var shareText = '';
+  function copyShare() {
+    var b = this;
+    var flash = function (text, ms) { b.textContent = text; setTimeout(function () { b.textContent = 'Copy result'; }, ms); };
+    var done = function () { flash('Copied ✓', 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareText).then(done, fallback); else fallback();
+    function fallback() {
+      var ok = false, t = document.createElement('textarea'); t.value = shareText; t.setAttribute('readonly', '');
+      t.style.cssText = 'position:fixed;left:0;top:0;opacity:0;font-size:16px';
+      (popOpen() ? popEl : document.body).appendChild(t);
+      try { t.focus({ preventScroll: true }); t.select(); t.setSelectionRange(0, shareText.length); ok = document.execCommand('copy'); } catch (e) {}
+      t.parentNode.removeChild(t); b.focus();
+      if (ok) done(); else byHand();
+    }
+    // some in-app browsers allow neither way: leave the result selected, ready for the system's own Copy
+    function byHand() {
+      var el = document.getElementById('share');
+      closePop();
+      document.getElementById('copy').textContent = 'Press and hold the text to copy';
+      setTimeout(function () { document.getElementById('copy').textContent = 'Copy result'; }, 5000);
+      try {
+        el.scrollIntoView({ block: 'center' });
+        var range = document.createRange(); range.selectNodeContents(el);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      } catch (e) {}
+    }
+  }
+  function tick() {
+    var cd = document.getElementById('cd'); if (!cd) return;
+    // the tab stayed open past midnight: today's green is out
+    if (localDay() !== day) { cd.parentNode.innerHTML = 'Next green is out · <a href="putt.html">reload</a>'; return; }
+    var n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), s = Math.max(0, Math.floor((m - n) / 1000));
+    cd.textContent = pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60);
+  }
+  if (daily) {
+    ['picks', 'popPicks'].forEach(function (id) {
+      var el = document.getElementById(id);
+      el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Which round to copy');
+      el.innerHTML = [['last', 'This round'], ['best', 'Best'], ['first', 'First'], ['all', 'All rounds']].map(function (o) {
+        return '<button type="button" data-pick="' + o[0] + '">' + o[1] + '</button>';
+      }).join('');
+      el.addEventListener('click', function (e) {
+        var k = e.target.getAttribute('data-pick');
+        if (k) { pick = k; buildShare(); }
+      });
+    });
+    document.getElementById('copy').addEventListener('click', copyShare);
+    document.getElementById('popCopy').addEventListener('click', copyShare);
+    tick(); setInterval(tick, 1000);
+  } else {
+    document.getElementById('again').addEventListener('click', function () {
+      document.getElementById('reset').click();
+      window.scrollTo(0, 0);
+    });
+  }
+  document.getElementById('reset').addEventListener('click', function (e) {
+    e.preventDefault();
+    if (!strokes) return;                       // nothing to reset yet
+    clearTimeout(finishT); closePop(); release(false); wake();
+    prior += strokes; tries++; strokes = 0;
+    rest.x = ball.x = G.start.x; rest.y = ball.y = G.start.y; ball.vx = ball.vy = 0;
+    trails = []; cur = []; log = []; aim = null; acc = 0; holed = false; pickedUp = false; sink = 0; state = 'ready';
+    document.getElementById('result').classList.remove('on');
+    document.getElementById('layout').classList.remove('done');
+    document.getElementById('hint').classList.remove('off');
+    drawChips(); save(); toast('Attempt ' + tries + ' · ' + prior + (prior === 1 ? ' putt' : ' putts') + ' so far');
+  });
+
+  /* boot */
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(saveKey)); } catch (e) {}
+  // a save may be old (no tries/prior/holed), partial or corrupted: take only what checks out
+  var okPt = function (p) { return Array.isArray(p) && isNum(p[0]) && isNum(p[1]); };
+  if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+    var spot = isNum(saved.x) && isNum(saved.y) && saved.x > G.bbox.x0 - 10 && saved.x < G.bbox.x1 + 10 && saved.y > G.bbox.y0 - 10 && saved.y < G.bbox.y1 + 10 && G.cls(saved.x, saved.y) !== 4;
+    if (spot) { rest.x = ball.x = saved.x; rest.y = ball.y = saved.y; }
+    log = Array.isArray(saved.log) ? saved.log.filter(function (l) { return l && typeof l === 'object'; }) : [];
+    trails = Array.isArray(saved.trails) ? saved.trails.filter(function (t) { return Array.isArray(t) && t.every(okPt); }) : [];
+    strokes = count(saved.strokes, 0); tries = count(saved.tries, 1); prior = count(saved.prior, 0);
+    rounds = Array.isArray(saved.rounds) ? saved.rounds.filter(function (r) { return r && typeof r === 'object' && count(r.a, 0) > 0 && count(r.s, 0) > 0 && count(r.t, 0) > 0 && Array.isArray(r.log) && r.log.every(function (l) { return l && typeof l === 'object'; }); }) : [];
+    var lastLog = log[log.length - 1];
+    holed = !!saved.holed || !!(saved.done && lastLog && lastLog.hole);   // older saves have no 'holed'
+    pickedUp = !!saved.pickedUp;
+    if ((saved.done || holed) && strokes > 0) state = 'done';            // never a finished round with no putts: Reset couldn't undo it
+    else holed = pickedUp = false;
+    if (holed) { rest.x = ball.x = HOLE.x; rest.y = ball.y = HOLE.y; }
+    sink = holed ? 1 : 0;
+    if (log.length || strokes) document.getElementById('hint').classList.add('off');
+  }
+  drawChips();
+  var rzT = 0, rzW = window.innerWidth;
+  window.addEventListener('resize', function () {
+    if (window.innerWidth !== rzW) { rzW = window.innerWidth; release(false); }   // turning the phone calls off a pull
+    clearTimeout(rzT); rzT = setTimeout(fit, 120);
+  });
+  if (state === 'done') { record(); showResult(false); } else finishIfCapped();
+  // painting takes a moment on a slow phone: let the rest of the page appear first
+  requestAnimationFrame(function () { setTimeout(function () { fit(); wake(); }, 0); });
+})();
+</script>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9527b08365d44bf691dd988606c7716a"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
