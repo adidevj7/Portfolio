@@ -6,7 +6,7 @@ Static HTML. No build step, no dependencies. Edit a file, commit, Netlify redepl
     engineering.html                    mechanical projects
     modeling.html                       computational projects
     self-awareness.html                 research 01
-    n-dimensional-evolved-robots.html   research 02
+    life-in-higher-dims.html   research 02
     404.html
     assets/css/site.css                 shared globals
     assets/img/                         all images

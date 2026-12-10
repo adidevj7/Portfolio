@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoosBench: A Real-Robot Adversarial Benchmark — Adidev Jhunjhunwala</title>
+<meta name="description" content="FoosBench: a real foosball table with a robot on each side, a calibrated simulator, and two benchmark components, Open Play and Simon Says.">
+<meta property="og:title" content="FoosBench: A Real-Robot Adversarial Benchmark — Adidev Jhunjhunwala">
+<meta property="og:description" content="A real foosball table with a robot on each side, a calibrated simulator, and two benchmark components, Open Play and Simon Says.">
+<meta property="og:image" content="https://ajhun.com/assets/img/adi-headshot.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/img/adi-headshot.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+ html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+ body {
+    margin: 0;
+    overflow-x: hidden;
+    background: #F8F7F2;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(26,25,23,0.016) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, rgba(26,25,23,0.010) 0 1px, transparent 1px 7px);
+    color: #191A1B;
+  }
+  a { color: #1B4A73; }
+  a:hover { color: #191A1B; }
+  ::selection { background: #B9D9EB; }
+  [hidden] { display: none !important; }
+
+  /* text blocks (same values as the other research pages) */
+  .bp { font-family: 'Archivo', sans-serif; font-size: 17px; line-height: 1.72; color: #33332E; margin: 0 0 16px; max-width: 78ch; text-wrap: pretty; }
+  .bp:last-child { margin-bottom: 0; }
+  .sec { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin-bottom: 24px; }
+  .sec-num { flex: 0 0 52px; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.9; color: #86867E; border-top: 1.5px solid #191A1B; padding-top: 12px; }
+  .sec-body { flex: 1 1 min(100%, 24ch); max-width: none; border-top: 1px solid #D8D7CE; padding-top: 12px; }
+  .sec-body .bp { max-width: none; }
+  .sec-h { font-family: 'Newsreader', serif; font-weight: 400; font-size: 34px; line-height: 1.12; letter-spacing: -0.015em; margin: 0 0 18px; }
+  .fig-cap { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #86867E; border-top: 1px solid #D8D7CE; padding-top: 12px; margin-bottom: 12px; }
+  .fig { width: 100%; display: block; margin-bottom: 48px; }
+  .fig-note { font-family: 'Archivo', sans-serif; font-size: 14px; line-height: 1.6; color: #4A4A44; margin: 0; max-width: 78ch; text-wrap: pretty; }
+  .blend { mix-blend-mode: multiply; }
+
+  /* author block */
+  .credit { border-top: 1px solid #D8D7CE; padding-top: 12px; margin-top: 26px; max-width: 780px; }
+  .credit-lab { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #86867E; margin-bottom: 8px; }
+  .credit-names { font-family: 'Archivo', sans-serif; font-size: 15px; line-height: 1.7; color: #33332E; margin: 0 0 8px; text-wrap: pretty; }
+  .credit-aff { font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.95; color: #86867E; }
+
+  /* tabs (same as the Robot Self Awareness page) */
+  .rb-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 14px; }
+  .rb-tab { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    background: transparent; color: #191A1B; border: 1px solid #191A1B; padding: 7px 14px; cursor: pointer; }
+  .rb-tab:hover { color: #191A1B; border-color: #191A1B; background: #E4E3DB; }
+  .rb-tab.on:hover { background: #191A1B; color: #F8F7F2; }
+  #ss-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; }
+  #ss-tabs .rb-tab { font-size: 13px; padding: 10px 8px; text-align: center; }
+  .rb-tab.on { background: #191A1B; color: #F8F7F2; border-color: #191A1B; }
+  .rb-tabs.sub .rb-tab.on { background: transparent; color: #191A1B; border-color: #191A1B; }
+
+
+  /* Fig. 2: system overview */
+  .sysfig { overflow-x: auto; }
+  .sysfig img { width: 100%; height: auto; display: block; }
+  .sys-hint { display: none; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: #86867E; margin: 0 0 34px; }
+
+  /* Fig. 3: real and simulated top views */
+  .twin { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .twin figure, .hw-slide { margin: 0; }
+  .twin img { width: 100%; height: auto; aspect-ratio: 600 / 345; object-fit: cover; display: block; }
+  figcaption { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; line-height: 1.5; color: #86867E; padding-top: 8px; text-wrap: balance; }
+
+  /* Fig. 4: hardware scroller */
+  .hw-track { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .hw-track::-webkit-scrollbar { display: none; }
+  .hw-slide { flex: 0 0 auto; width: min-content; scroll-snap-align: start; }
+  .hw { container-type: inline-size; }
+  .hw-slide img { height: 400px; width: auto; max-width: 100cqw; object-fit: cover; display: block; }
+  .hw-slide img.fit { object-fit: contain; }
+  .hw-slide figcaption { min-height: 3em; }
+  .hw-ctl { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+  .hw-btn { font-family: 'JetBrains Mono', monospace; font-size: 15px; line-height: 1; width: 44px; height: 36px; background: transparent; color: #191A1B; border: 1px solid #C9C8C0; cursor: pointer; padding: 0; }
+  .hw-btn:hover { border-color: #191A1B; }
+  .hw-btn:disabled { color: #C9C8C0; cursor: default; border-color: #E0DFD6; }
+  .hw-dots { display: flex; margin-left: 8px; }
+  .hw-dot { width: 30px; height: 36px; background: transparent; border: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .hw-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1px solid #191A1B; box-sizing: border-box; }
+  .hw-dot.on::before { background: #191A1B; }
+
+  /* Open Play chart */
+  #op { container-type: inline-size; }
+  .op-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #4A4A44; text-transform: uppercase; }
+  .op-legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .op-legend svg, .op-detail svg { display: block; flex: 0 0 auto; }
+  .op-rows { border-top: 1px solid #D8D7CE; }
+  .op-row { display: grid; grid-template-columns: 250px minmax(0, 1fr) 52px; column-gap: 14px; align-items: center; width: 100%;
+    background: transparent; border: 0; border-bottom: 1px solid #ECEBE3; padding: 3px 8px; margin: 0; cursor: pointer; text-align: left; color: #191A1B; }
+  .op-row:hover, .op-row.sel { background: rgba(185,217,235,0.24); }
+  .op-row:focus-visible, .rb-tab:focus-visible, .hw-btn:focus-visible, .hw-dot:focus-visible { outline: 2px solid #1B4A73; outline-offset: 1px; }
+  .op-name { font-family: 'Archivo', sans-serif; font-size: 14px; line-height: 1.3; text-align: right; color: #33332E; }
+  .op-name sub, .op-detail sub { font-size: 0.72em; line-height: 0; }
+  .op-strip { height: 34px; min-width: 0; }
+  .op-strip svg { display: block; overflow: visible; }
+  .op-val { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4A4A44; text-align: right; }
+  .op-axis { display: grid; grid-template-columns: 250px minmax(0, 1fr) 52px; column-gap: 14px; padding: 0 8px; }
+  .op-axis .op-strip { height: 40px; grid-column: 2; }
+  .op-detail { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; border-top: 1px solid #D8D7CE; border-bottom: 1px solid #D8D7CE; padding: 10px 8px; margin: 8px 0 12px; min-height: 42px; box-sizing: border-box;
+    font-family: 'Archivo', sans-serif; font-size: 14px; color: #4A4A44; }
+  .op-detail b { font-weight: 600; color: #191A1B; }
+  .op-detail .m { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8E1C30; }
+
+  @container (max-width: 640px) {
+    .op-row { grid-template-columns: minmax(0, 1fr) auto; padding: 7px 0 3px; }
+    .op-name { text-align: left; font-size: 13.5px; }
+    .op-row .op-strip { grid-column: 1 / -1; grid-row: 2; height: 28px; }
+    .op-axis { grid-template-columns: minmax(0, 1fr); padding: 0; }
+    .op-axis .op-strip { grid-column: 1; }
+    .op-detail { padding: 10px 0; min-height: 76px; align-content: flex-start; }
+    .op-legend { display: grid; grid-template-columns: auto auto; justify-content: start; }
+  }
+
+  /* rating system schematic */
+  /* The schematic fills the box the Ratings chart sets (the height lock below): the panel covers #op-views,
+     the image takes the space above the note. Three layouts of the paper figure, picked by the figure's width. */
+  #op-views { position: relative; }
+  .rs:not([hidden]) { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .rs img { display: block; width: 100%; height: auto; flex: 1 1 0; min-height: 0; object-fit: contain; object-position: center; margin-bottom: 12px; }
+  .rs img.rs-mid, .rs img.rs-tall { display: none; }
+  @container (max-width: 640px) { .rs img.rs-wide { display: none; } .rs img.rs-mid { display: block; } }
+  @container (max-width: 400px) { .rs img.rs-mid { display: none; } .rs img.rs-tall { display: block; } }
+
+  /* delay toggle */
+  .dl-read { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 6px 0 12px; }
+  .dl-num { font-family: 'Newsreader', serif; font-weight: 300; font-size: 54px; line-height: 1; letter-spacing: -0.02em; color: #8E1C30; font-variant-numeric: tabular-nums; }
+  .dl-lab { font-family: 'Archivo', sans-serif; font-size: 15px; color: #4A4A44; }
+  .dl-track { position: relative; height: 16px; border: 1px solid #191A1B; max-width: 640px; margin-bottom: 14px; }
+  .dl-fill { position: absolute; left: 0; top: 0; bottom: 0; background: #8E1C30; transition: width .45s ease; }
+  .dl-half { position: absolute; left: 50%; top: -5px; bottom: -5px; width: 0; border-left: 1px dashed #191A1B; }
+
+  /* Simon Says diagram */
+  .ss-opp { font-family: 'Archivo', sans-serif; font-size: 18px; line-height: 1.35; color: #2A2A26; margin: -2px 0 14px; }
+  .ss-opp b { font-weight: 600; }
+  .ss-instr { font-family: 'Newsreader', serif; font-style: italic; font-weight: 300; font-size: 28px; line-height: 1.25; color: #8E1C30; margin: 10px 0 10px; }
+  @media (max-width: 1000px) { .ss-instr { min-height: 2.5em; display: flex; align-items: flex-end; } }
+  .ss-vids { aspect-ratio: 1280 / 720; background: #2F6B3C; overflow: hidden; }
+  .ss-vid { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ss-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #86867E; padding-top: 8px; min-height: 1.6em; }
+
+  .ack { font-family: 'Archivo', sans-serif; font-size: 13px; line-height: 1.6; color: #86867E; margin: 22px 0 0; max-width: 78ch; }
+
+  /* --- mobile --- */
+  .m-nav { display: none; }
+  @media (max-width: 768px) {
+    .pg { display: block !important; padding: 26px 20px 40px !important; }
+    .rail { display: none !important; }
+    .m-nav { display: block; padding: 0 20px; }
+    .h1 { font-size: 38px !important; line-height: 0.99 !important; max-width: none !important; }
+    .pg p.qlede { font-size: 22px !important; white-space: normal !important; line-height: 1.28 !important; text-indent: 0 !important; margin-bottom: 22px !important; }
+    .sec { gap: 10px !important; margin-bottom: 34px !important; }
+    .sec-num { flex: 0 0 100% !important; border-top: 1.5px solid #191A1B !important; padding-top: 10px !important; }
+    .sec > div:last-child { border-top: 0 !important; padding-top: 0 !important; }
+    .sec-h { font-size: 27px !important; margin-bottom: 14px !important; }
+    .sec p, .pg p { font-size: 16px !important; line-height: 1.68 !important; }
+    .pg p.fig-note { font-size: 14px !important; line-height: 1.6 !important; }
+    .pg p.credit-names { font-size: 14px !important; line-height: 1.7 !important; }
+    .pg p.ack { font-size: 13px !important; line-height: 1.6 !important; }
+    .fig { margin-bottom: 34px !important; }
+    .fig.bleed { width: calc(100% + 40px) !important; max-width: none !important; margin-left: -20px !important; margin-right: -20px !important; }
+    .fig-cap { font-size: 10px !important; letter-spacing: 0.1em !important; }
+    .sysfig { width: calc(100% + 20px) !important; margin-right: -20px; margin-bottom: 6px !important; }
+    .sysfig img { width: 660px; max-width: none; }
+    .sys-hint { display: block !important; }
+    .twin { grid-template-columns: 1fr; }
+    .hw-slide img { height: 270px; }
+    .rb-tab { padding: 13px 14px; }
+    #dl-tabs .rb-tab { padding: 13px 10px; }
+    .hw-btn, .hw-dot { height: 42px; }
+    .hw-dot { width: 36px; }
+    .pg p.ss-instr { font-size: 22px !important; line-height: 1.25 !important; }
+    .pg p.ss-opp { font-size: 16px !important; }
+    .ss-foot { font-size: 10px; }
+    .dl-num { font-size: 44px; }
+  }
+</style>
+</head>
+<body>
+
+ <div class="m-nav">
+ <div style="position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 20px; margin: 0 -20px; background: #F8F7F2; border-bottom: 1.5px solid #191A1B;">
+ <a href="index.html" style="text-decoration: none; color: #191A1B; display: flex; align-items: center; gap: 10px; min-width: 0;">
+ <img src="assets/img/adi-headshot.png" alt="Adidev Jhunjhunwala" style="width: 38px; height: 38px; object-fit: cover; display: block; flex: 0 0 38px; filter: saturate(0.85);">
+ <span style="font-family: 'Newsreader', serif; font-size: 21px; letter-spacing: -0.012em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Adidev Jhunjhunwala</span>
+ </a>
+ <div role="button" tabindex="0" style="flex: 0 0 auto; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.14em; color: #8E1C30; padding: 8px 0 8px 10px;" id="idx-toggle">INDEX ▾</div>
+ </div>
+
+ <div id="idx-panel" style="padding: 16px 0 6px;">
+ <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #86867E; border-bottom: 1px solid #D8D7CE; padding-bottom: 7px; margin-bottom: 4px;">CONTENTS</div>
+ <a href="#s1" style="font-family: 'Archivo', sans-serif; font-size: 15px; text-decoration: none; color: #4A4A44; display: block; padding: 11px 0;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #86867E; margin-right: 9px;">1</span><i>Open Play</i></a>
+ <a href="#s2" style="font-family: 'Archivo', sans-serif; font-size: 15px; text-decoration: none; color: #4A4A44; display: block; padding: 11px 0;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #86867E; margin-right: 9px;">2</span><i>Simon Says</i></a>
+ <a href="#s3" style="font-family: 'Archivo', sans-serif; font-size: 15px; text-decoration: none; color: #4A4A44; display: block; padding: 11px 0;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #86867E; margin-right: 9px;">3</span>The Real Table</a>
+ <a href="#s4" style="font-family: 'Archivo', sans-serif; font-size: 15px; text-decoration: none; color: #4A4A44; display: block; padding: 11px 0;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #86867E; margin-right: 9px;">4</span>The Simulator Twin</a>
+ <a href="#s5" style="font-family: 'Archivo', sans-serif; font-size: 15px; text-decoration: none; color: #4A4A44; display: block; padding: 11px 0;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #86867E; margin-right: 9px;">5</span>Runs Unattended</a>
+ <div style="height: 10px;"></div>
+
+ <a href="putt.html" style="font-family: 'Archivo', sans-serif; font-size: 15px; text-decoration: none; color: #1B4A73; display: block; padding: 11px 0 14px;">Putt of the Day</a>
+ <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #86867E; border-bottom: 1px solid #D8D7CE; padding-bottom: 7px; margin-bottom: 4px;">RESEARCH</div>
+ <a href="self-awareness.html" style="font-family: 'Archivo', sans-serif; font-size: 15px; text-decoration: none; color: #4A4A44; display: block; padding: 11px 0;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #86867E; margin-right: 9px;">01</span>Robot Self Awareness</a>
+ <a href="life-in-higher-dims.html" style="font-family: 'Archivo', sans-serif; font-size: 15px; text-decoration: none; color: #4A4A44; display: block; padding: 11px 0;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #86867E; margin-right: 9px;">02</span>Life in Higher Dimensions</a>
+ <a href="FoosBench.html" style="font-family: 'Archivo', sans-serif; font-size: 15px; text-decoration: none; color: #4A4A44; display: block; padding: 11px 0; color: #191A1B;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8E1C30; margin-right: 9px;">03</span><span style="box-shadow: inset 0 -8px 0 #B9D9EB;">FoosBench: Robot Foosball</span></a>
+ <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8E1C30; padding: 10px 0 15px;">more coming soon</div>
+
+ <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #86867E; border-bottom: 1px solid #D8D7CE; padding-bottom: 7px; margin-bottom: 4px;">PAST PROJECTS</div>
+ <a href="engineering.html" style="font-family: 'Archivo', sans-serif; font-size: 15px; text-decoration: none; color: #4A4A44; display: block; padding: 11px 0;">Engineering</a>
+ <a href="modeling.html" style="font-family: 'Archivo', sans-serif; font-size: 15px; text-decoration: none; color: #4A4A44; display: block; padding: 11px 0;">Modeling</a>
+ <div style="height: 10px;"></div>
+
+ <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #86867E; border-bottom: 1px solid #D8D7CE; padding-bottom: 7px; margin-bottom: 4px;">ELSEWHERE</div>
+ <div style="display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 11px 0 4px; font-family: 'JetBrains Mono', monospace; font-size: 13px;">
+ <a href="#" data-todo="ARXIV-LINK-TODO" style="text-decoration: none; color: #1B4A73;">arXiv ↗</a>
+ <a href="https://www.creativemachineslab.com/" style="text-decoration: none; color: #1B4A73;">Creative Machines Lab ↗</a>
+ <a href="https://scholar.google.com/citations?user=qRAMPkYAAAAJ&amp;hl=en" style="text-decoration: none; color: #1B4A73;">Scholar ↗</a>
+ </div>
+ <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #1B4A73; padding-bottom: 8px;">aj3337(at)columbia(dot)edu</div>
+ </div>
+
+ </div>
+
+<div class="pg" style="min-height: 100vh; display: grid; grid-template-columns: 220px minmax(0, 980px); gap: 56px; justify-content: center; padding: 56px 60px 60px;">
+
+ <div class="rail" style="position: sticky; top: 56px; align-self: start; max-height: calc(100vh - 72px); overflow-y: auto;">
+ <img src="assets/img/adi-headshot.png" alt="Adidev Jhunjhunwala" style="width: 132px; height: 132px; object-fit: cover; display: block; margin-bottom: 26px; filter: saturate(0.85);">
+
+ <div style="display: flex; flex-direction: column; gap: 11px; margin-bottom: 30px; font-family: 'Archivo', sans-serif; font-size: 14px;">
+ <a href="index.html" style="text-decoration: none; color: #191A1B; font-weight: 600;">Home</a>
+ <a href="putt.html" style="text-decoration: none; color: #1B4A73;">Putt of the Day</a>
+ </div>
+
+ <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #86867E; border-bottom: 1px solid #D8D7CE; padding-bottom: 7px; margin-bottom: 13px;">RESEARCH</div>
+ <div style="display: flex; flex-direction: column; gap: 11px; margin-bottom: 16px; font-family: 'Archivo', sans-serif; font-size: 14px;">
+ <a href="self-awareness.html" style="text-decoration: none; color: #4A4A44; display: grid; grid-template-columns: 26px 1fr; gap: 8px;" class="hv0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #86867E;">01</span><span>Robot Self Awareness</span></a>
+ <a href="life-in-higher-dims.html" style="text-decoration: none; color: #4A4A44; display: grid; grid-template-columns: 26px 1fr; gap: 8px;" class="hv0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #86867E;">02</span><span>Life in Higher Dimensions</span></a>
+ <a href="FoosBench.html" style="text-decoration: none; color: #191A1B; display: grid; grid-template-columns: 26px 1fr; gap: 8px;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8E1C30;">03</span><span><span style="box-shadow: inset 0 -8px 0 #B9D9EB;">FoosBench: Robot Foosball</span></span></a>
+ <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8E1C30; padding-top: 2px;">more coming soon</div>
+ </div>
+
+ <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #86867E; border-bottom: 1px solid #D8D7CE; padding-bottom: 7px; margin-bottom: 13px;">CONTENTS</div>
+ <div style="display: flex; flex-direction: column; gap: 9px; margin-bottom: 32px; font-family: 'Archivo', sans-serif; font-size: 13px;">
+ <a href="#s1" style="text-decoration: none; color: #4A4A44; display: grid; grid-template-columns: 18px 1fr; gap: 8px;" class="hv0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #86867E;">1</span><span><i>Open Play</i></span></a>
+ <a href="#s2" style="text-decoration: none; color: #4A4A44; display: grid; grid-template-columns: 18px 1fr; gap: 8px;" class="hv0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #86867E;">2</span><span><i>Simon Says</i></span></a>
+ <a href="#s3" style="text-decoration: none; color: #4A4A44; display: grid; grid-template-columns: 18px 1fr; gap: 8px;" class="hv0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #86867E;">3</span><span>The Real Table</span></a>
+ <a href="#s4" style="text-decoration: none; color: #4A4A44; display: grid; grid-template-columns: 18px 1fr; gap: 8px;" class="hv0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #86867E;">4</span><span>The Simulator Twin</span></a>
+ <a href="#s5" style="text-decoration: none; color: #4A4A44; display: grid; grid-template-columns: 18px 1fr; gap: 8px;" class="hv0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #86867E;">5</span><span>Runs Unattended</span></a>
+ </div>
+
+ <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #86867E; border-bottom: 1px solid #D8D7CE; padding-bottom: 7px; margin-bottom: 13px;">PAST PROJECTS</div>
+ <div style="display: flex; flex-direction: column; gap: 11px; margin-bottom: 32px; font-family: 'Archivo', sans-serif; font-size: 14px;">
+ <a href="engineering.html" style="text-decoration: none; color: #4A4A44;" class="hv0">Engineering</a>
+ <a href="modeling.html" style="text-decoration: none; color: #4A4A44;" class="hv0">Modeling</a>
+ </div>
+
+ <div style="font-family: 'JetBrains Mono', monospace; font-size: 15px; line-height: 2;">
+ <a href="#" data-todo="ARXIV-LINK-TODO" style="text-decoration: none; color: #1B4A73; display: block;">arXiv preprint ↗</a>
+ <a href="https://www.creativemachineslab.com/" style="text-decoration: none; color: #1B4A73; display: block;">Creative Machines Lab ↗</a>
+ <a href="https://scholar.google.com/citations?user=qRAMPkYAAAAJ&amp;hl=en" style="text-decoration: none; color: #1B4A73; display: block;">Scholar ↗</a>
+ <span style="color: #1B4A73; display: block;">aj3337(at)columbia(dot)edu</span>
+ </div>
+ </div>
+
+ <div>
+ <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #8E1C30; margin-bottom: 18px;">RESEARCH / 03 · CREATIVE MACHINES LAB</div>
+ <h1 class="h1" style="font-family: 'Newsreader', serif; font-weight: 300; font-size: clamp(40px, 4.4vw, 62px); line-height: 1.0; letter-spacing: -0.026em; margin: 0 0 24px; max-width: 20ch;">FoosBench: A <span style="white-space: nowrap;">Real-Robot</span> Adversarial Benchmark</h1>
+
+ <div style="display: flex; flex-wrap: wrap; gap: 44px; align-items: flex-start; margin-bottom: 40px;">
+ <div style="flex: 1 1 100%; container-type: inline-size;">
+ <p class="qlede" style="font-family: 'Newsreader', serif; font-style: italic; font-weight: 300; font-size: min(3.3cqw, 34px); line-height: 1.25; color: #8E1C30; margin: 0 0 28px; max-width: 780px; text-wrap: balance;">A real-robot foosball benchmark that tests VLAs and other policies in fast, adversarial play and on language instructions.</p>
+ <p class="bp">While manipulation benchmarks test the action space that has come to define Moravec&rsquo;s paradox, we believe that a key part of a VLA&rsquo;s ability to perform in the real world is its ability to plan and act dynamically. This is the part FoosBench tests.</p>
+ <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px;">
+ <a href="#" data-todo="ARXIV-LINK-TODO" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.04em; text-decoration: none; color: #1B4A73; display: inline-flex; align-items: center; gap: 8px;" class="hv3">arXiv preprint <span style="color: #86867E;">↗</span></a>
+ </div>
+ </div>
+ </div>
+
+ <div class="fig-cap" style="border-top: 1px solid #191A1B; padding-top: 14px;">FIG. 1 — THE TABLE</div>
+ <video src="assets/foosball/fb_trail.mp4?v=crop10dec" poster="assets/foosball/fb_trail_poster.jpg?v=crop10dec" width="864" height="720" class="fig bleed blend" style="height: auto;" controls autoplay muted loop playsinline preload="metadata" aria-label="A game on the FoosBench table, with overhead camera views and the ball's trail, ending 2:0">
+</video>
+
+ <div id="s1" class="sec">
+ <div class="sec-num">§ 1</div>
+ <div class="sec-body">
+ <h2 class="sec-h"><i>Open Play</i></h2>
+ <p class="bp">In the <i>Open Play</i> component, policies play full games and are ranked by Elo rating.</p>
+ </div>
+ </div>
+ <div class="fig-cap">FIG. 2 — OPEN PLAY</div>
+ <div class="fig" id="op">
+ <div class="rb-tabs" role="tablist" aria-label="Open Play view" id="op-tabs">
+ <button class="rb-tab on" role="tab" aria-selected="true" data-v="rt" type="button">Ratings</button>
+ <button class="rb-tab" role="tab" aria-selected="false" data-v="rs" type="button">Rating system</button>
+ </div>
+
+ <div id="op-views">
+ <div data-op="rt">
+ <div class="op-legend" id="op-legend"></div>
+ <div class="op-rows" id="op-rows"></div>
+ <div class="op-axis"><div class="op-strip" id="op-axis"></div></div>
+ <div class="op-detail" id="op-detail" aria-live="polite"></div>
+ <p class="fig-note">First ratings, from 12,222 simulated games without inference time applied. Width shows the standard error. The VLAs played fewer games and were fine-tuned on limited simulated and real data, so their ratings are uncertain.</p>
+ </div>
+
+ <div class="rs" data-op="rs" hidden>
+ <img class="blend rs-wide" src="assets/foosball/fb_rating_system_wide.png" width="2000" height="1163" alt="Schematic: a wide range of possible Elo ratings narrows through simulator games, then narrows further through real-table games against the nearest opponents">
+ <img class="blend rs-mid" src="assets/foosball/fb_rating_system_mid.png" width="900" height="1483" loading="lazy" alt="Schematic: a wide range of possible Elo ratings narrows through simulator games, then narrows further through real-table games against the nearest opponents">
+ <img class="blend rs-tall" src="assets/foosball/fb_rating_system_tall.png" width="760" height="1671" loading="lazy" alt="Schematic: a wide range of possible Elo ratings narrows through simulator games, then narrows further through real-table games against the nearest opponents">
+ <p class="fig-note">A coarse search in simulation, then a narrow search on the real table.</p>
+ </div>
+ </div>
+
+ </div>
+
+ <div id="s2" class="sec">
+ <div class="sec-num">§ 2</div>
+ <div class="sec-body">
+ <h2 class="sec-h"><i>Simon Says</i></h2>
+ <p class="bp">In the <i>Simon Says</i> component, a policy gets an instruction and is scored on whether it does exactly that.</p>
+ </div>
+ </div>
+ <div class="fig-cap">FIG. 3 — SIMON SAYS</div>
+ <div class="fig" id="ss">
+ <div class="rb-tabs" role="tablist" aria-label="Example instruction" id="ss-tabs">
+ <button class="rb-tab on" role="tab" aria-selected="true" data-i="0" type="button">Wall shot</button>
+ <button class="rb-tab" role="tab" aria-selected="false" data-i="1" type="button">Pass</button>
+ <button class="rb-tab" role="tab" aria-selected="false" data-i="2" type="button">Steal</button>
+<button class="rb-tab" role="tab" aria-selected="false" data-i="3" type="button">Chain</button>
+<button class="rb-tab" role="tab" aria-selected="false" data-i="4" type="button">Right wall</button>
+<button class="rb-tab" role="tab" aria-selected="false" data-i="5" type="button">5-bar shot</button>
+ </div>
+ <p class="ss-instr" id="ss-instr">“Pass to the 3-bar, then score off the left wall.”</p>
+ <p class="ss-opp" id="ss-opp">Opponent: all four rods slide slowly from side to side, edge to edge (0.4 Hz).</p>
+ <div class="ss-vids" id="ss-vids">
+ <video class="ss-vid" data-opp="Opponent: all four rods slide slowly from side to side, edge to edge (0.4 Hz)." data-instr="“Pass to the 3-bar, then score off the left wall.”" poster="assets/foosball/fb_ss_wallshot.jpg?v=10dec_opp" width="1280" height="720" muted loop playsinline preload="metadata" aria-label="Simulator recording, seen from above: a pass to the 3-bar, then a shot that scores off the left wall"><source src="assets/foosball/fb_ss_wallshot.webm?v=10dec_opp" type="video/webm"><source src="assets/foosball/fb_ss_wallshot.mp4?v=10dec_opp" type="video/mp4"></video>
+ <video class="ss-vid" data-opp="Opponent: all four rods jump to random positions at random moments." hidden data-instr="“Pass from the 5-bar to the 3-bar.”" poster="assets/foosball/fb_ss_pass.jpg?v=10dec_opp" width="1280" height="720" muted loop playsinline preload="metadata" aria-label="Simulator recording, seen from above: the instructed side passes the ball from its 5-bar to its 3-bar"><source src="assets/foosball/fb_ss_pass.webm?v=10dec_opp" type="video/webm"><source src="assets/foosball/fb_ss_pass.mp4?v=10dec_opp" type="video/mp4"></video>
+ <video class="ss-vid" data-opp="Opponent: passes from its 2-bar to its 5-bar, then defends: every rod puts a man on the ball’s path or shot lane." hidden data-instr="“Steal the pass with the 3-bar, then score.”" poster="assets/foosball/fb_ss_steal.jpg?v=10dec_opp" width="1280" height="720" muted loop playsinline preload="metadata" aria-label="Simulator recording, seen from above: the opponent's 2-bar passes toward its 5-bar, the instructed side's 3-bar steps into the passing lane, takes the ball and scores"><source src="assets/foosball/fb_ss_steal.webm?v=10dec_opp" type="video/webm"><source src="assets/foosball/fb_ss_steal.mp4?v=10dec_opp" type="video/mp4"></video>
+ <video class="ss-vid" data-opp="Opponent: static, rods down." hidden data-instr="“Pass from the 2-bar to the 5-bar, then to the 3-bar, then score.”" poster="assets/foosball/fb_ss_chain.jpg?v=10dec_opp" width="1280" height="720" muted loop playsinline preload="metadata" aria-label="Simulator recording, seen from above: the instructed side passes from its 2-bar to its 5-bar, then to its 3-bar, then scores"><source src="assets/foosball/fb_ss_chain.webm?v=10dec_opp" type="video/webm"><source src="assets/foosball/fb_ss_chain.mp4?v=10dec_opp" type="video/mp4"></video>
+ <video class="ss-vid" data-opp="Opponent: static, rods down." hidden data-instr="“Pass to the 3-bar, then score off the right wall.”" poster="assets/foosball/fb_ss_rightwall.jpg?v=10dec_opp" width="1280" height="720" muted loop playsinline preload="metadata" aria-label="Simulator recording, seen from above: a pass to the 3-bar, then a shot that scores off the right wall"><source src="assets/foosball/fb_ss_rightwall.webm?v=10dec_opp" type="video/webm"><source src="assets/foosball/fb_ss_rightwall.mp4?v=10dec_opp" type="video/mp4"></video>
+ <video class="ss-vid" data-opp="Opponent: all four rods sweep fast from side to side, edge to edge (1.25 Hz)." hidden data-instr="“Pass from the 2-bar to the 5-bar, then score.”" poster="assets/foosball/fb_ss_5barshot.jpg?v=10dec_opp" width="1280" height="720" muted loop playsinline preload="metadata" aria-label="Simulator recording, seen from above: a pass from the 2-bar to the 5-bar, then a long shot from the 5-bar that scores past the moving opponent rods"><source src="assets/foosball/fb_ss_5barshot.webm?v=10dec_opp" type="video/webm"><source src="assets/foosball/fb_ss_5barshot.mp4?v=10dec_opp" type="video/mp4"></video>
+ </div>
+ <div class="ss-foot">SIMULATOR RECORDING, SCRIPTED POLICIES, REAL TIME</div>
+ </div>
+
+ <div id="s3" class="sec">
+ <div class="sec-num">§ 3</div>
+ <div class="sec-body">
+ <h2 class="sec-h">The Real Table</h2>
+ <p class="bp">An ITSF-certified TORNADO foosball table with a purpose-built robot on each side. Cameras above the field record at 400 frames per second, and each policy runs on its own computer. The game does not pause while a model computes.</p>
+ </div>
+ </div>
+ <div class="fig-cap">FIG. 4 — SYSTEM OVERVIEW</div>
+ <div class="fig sysfig"><img class="blend" src="assets/foosball/fb_system.png" width="2400" height="1059" alt="System overview: the game server reads the stereo cameras and the microphones, runs the referee and the ball return, and serves two controllers, each on an Edge or a Full computer. Each controller acts on its own robot through a harness, and the same harness connects to the simulator."></div>
+ <div class="sys-hint" aria-hidden="true">SCROLL →</div>
+
+ <div id="s4" class="sec">
+ <div class="sec-num">§ 4</div>
+ <div class="sec-body">
+ <h2 class="sec-h">The Simulator Twin</h2>
+ <p class="bp">A copy of the table in simulation, calibrated against recordings of the real one. A quarter turn of a rod settles in 46.2 ms on the table and 46.0 ms in simulation. The same policy runs unchanged on both.</p>
+ </div>
+ </div>
+ <div class="fig-cap">FIG. 5 — REAL TABLE AND SIMULATOR</div>
+ <img src="assets/foosball/fb_table.jpg" width="1600" height="1066" class="fig" style="height: auto; margin-bottom: 16px;" alt="The FoosBench table: a foosball table with motorised rods on both sides and a camera frame above it">
+ <div class="fig twin">
+ <figure><img src="assets/foosball/fb_topview_real.png" width="598" height="340" alt="Overhead camera frame of the real foosball field"><figcaption>REAL TABLE</figcaption></figure>
+ <figure><img src="assets/foosball/fb_topview_sim.png" width="600" height="350" alt="Top-down render of the simulated foosball field"><figcaption>SIMULATOR</figcaption></figure>
+ </div>
+
+ <div id="s5" class="sec">
+ <div class="sec-num">§ 5</div>
+ <div class="sec-body">
+ <h2 class="sec-h">Runs Unattended</h2>
+ <p class="bp">The game server tracks the ball and referees the game. An automatic ball return serves the next ball, so games run with no person in the room.</p>
+ </div>
+ </div>
+ <div class="fig-cap">FIG. 6 — HARDWARE</div>
+ <div class="fig hw" id="hw">
+ <div class="hw-track" id="hw-track" tabindex="0" aria-label="Hardware photos">
+ <figure class="hw-slide"><img src="assets/foosball/fb_hw_actuators.jpg" width="1125" height="1025" alt="Close-up of the two motors that drive one rod"><figcaption>ROTATIONAL AND LINEAR ACTUATOR ON EACH ROD</figcaption></figure>
+ <figure class="hw-slide"><img src="assets/foosball/fb_ball_return.jpg" width="800" height="1200" alt="The ball return: an auger lifts balls from below the field"><figcaption>AN AUGER RETURNS THE BALLS TO THE TABLE</figcaption></figure>
+ <figure class="hw-slide"><img src="assets/foosball/fb_hw_drivers.jpg" width="1000" height="556" alt="The motor driver boards and their wiring"><figcaption>MOTOR DRIVER BOARDS</figcaption></figure>
+ <figure class="hw-slide"><img class="blend fit" src="assets/foosball/fb_cameras.jpg" width="891" height="431" alt="The stereo camera pair"><figcaption>STEREO CAMERAS ABOVE THE FIELD</figcaption></figure>
+ </div>
+ <div class="hw-ctl">
+ <button class="hw-btn" id="hw-prev" type="button" aria-label="Previous photo">←</button>
+ <button class="hw-btn" id="hw-next" type="button" aria-label="Next photo">→</button>
+ <div class="hw-dots" id="hw-dots"></div>
+ </div>
+ </div>
+
+ <div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 40px;">
+ <a href="#" data-todo="ARXIV-LINK-TODO" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.04em; text-decoration: none; color: #1B4A73; display: inline-flex; align-items: center; gap: 8px;" class="hv3">arXiv preprint <span style="color: #86867E;">↗</span></a>
+ </div>
+
+ <div style="display: flex; gap: 26px; flex-wrap: wrap; border-top: 1px solid #191A1B; padding-top: 16px; font-family: 'JetBrains Mono', monospace; font-size: 13px;">
+ <a href="index.html" style="text-decoration: none; color: #1B4A73;">← HOME</a>
+ <a href="life-in-higher-dims.html" style="text-decoration: none; color: #1B4A73;">← LIFE IN HIGHER DIMENSIONS</a>
+ </div>
+ <p class="ack">We would like to thank the NSF AI Institute in Dynamic Systems (Grant #2624398) for supporting this work.</p>
+ </div>
+</div>
+
+<script>
+/* mobile index toggle (same behaviour as the other pages) */
+(function(){
+ var bar=document.getElementById('idx-toggle'), pan=document.getElementById('idx-panel');
+ if(bar&&pan){pan.hidden=true;
+  function tg(){pan.hidden=!pan.hidden; bar.textContent=pan.hidden?'INDEX ▾':'CLOSE';}
+  bar.addEventListener('click',tg);
+  bar.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tg();}});
+  pan.addEventListener('click',function(e){if(e.target.closest('a[href^="#"]'))tg();});}
+})();
+</script>
+
+<script>
+/* tab group: the Open Play view (Ratings | Rating system) */
+(function(){
+ function group(tabsId,attr,key){
+  var tabs=document.querySelectorAll('#'+tabsId+' button');
+  tabs.forEach(function(b){b.addEventListener('click',function(){
+   tabs.forEach(function(y){y.classList.toggle('on',y===b); y.setAttribute('aria-selected',y===b);});
+   document.querySelectorAll('['+attr+']').forEach(function(p){p.hidden=p.getAttribute(attr)!==b.dataset[key];});
+   document.dispatchEvent(new CustomEvent('fb:show'));});});
+ }
+ group('op-tabs','data-op','v');
+})();
+</script>
+
+<script>
+/* Fig. 4: hardware scroller (native horizontal scroll with snap; arrows and dots move it) */
+(function(){
+ var tr=document.getElementById('hw-track'); if(!tr) return;
+ var slides=tr.querySelectorAll('.hw-slide'), dots=document.getElementById('hw-dots'),
+     prev=document.getElementById('hw-prev'), next=document.getElementById('hw-next'), ds=[];
+ function pos(i){return slides[i].offsetLeft-slides[0].offsetLeft;}
+ function maxS(){return tr.scrollWidth-tr.clientWidth;}
+ function cur(){ if(tr.scrollLeft>=maxS()-2) { for(var j=0;j<slides.length;j++) if(pos(j)>=maxS()-2) return j; return slides.length-1; }
+  var b=0,bd=1e9; for(var i=0;i<slides.length;i++){var d=Math.abs(pos(i)-tr.scrollLeft); if(d<bd){bd=d;b=i;}} return b; }
+ function last(){ for(var j=0;j<slides.length;j++) if(pos(j)>=maxS()-2) return j; return slides.length-1; }
+ var want=0;   /* slide being moved to; arrows step from it so quick clicks add up */
+ function go(i){ i=Math.max(0,Math.min(last(),i)); want=i; tr.scrollTo({left:Math.min(pos(i),maxS()),behavior:'smooth'}); }
+ function sync(){ var c=cur(), l=last(); ds.forEach(function(d,i){d.classList.toggle('on',i===c); d.hidden=i>l;}); prev.disabled=c===0; next.disabled=c>=l; }
+ slides.forEach(function(s,i){var d=document.createElement('button'); d.type='button'; d.className='hw-dot'; d.setAttribute('aria-label','Photo '+(i+1));
+  d.addEventListener('click',function(){go(i);}); dots.appendChild(d); ds.push(d);});
+ prev.addEventListener('click',function(){go(want-1);});
+ next.addEventListener('click',function(){go(want+1);});
+ var t; tr.addEventListener('scroll',function(){clearTimeout(t); t=setTimeout(function(){want=cur(); sync();},120);});
+ window.addEventListener('resize',sync); sync();
+})();
+</script>
+
+<script>
+/* Open Play chart.
+   Names, kinds and Elo ratings are those printed in the paper's Elo figure. The standard errors only set the
+   width of each shape (as in the paper figure) and are not printed. */
+(function(){
+ var KIND={
+  rl:  {label:'RL (PPO)',        fill:'#0b4f8a', dark:'#062c4d', hatch:false},
+  imit:{label:'imitation of RL', fill:'#7fb0dc', dark:'#2f6a9e', hatch:true},
+  scr: {label:'scripted',        fill:'#b8b8b8', dark:'#4a4a4a', hatch:false},
+  vla: {label:'VLA, camera',     fill:'#e0893a', dark:'#8a4410', hatch:false}
+ };
+ var ORDER=['rl','imit','scr','vla'];
+ /* name, Elo, standard error (shape width only), kind */
+ var ROWS=[
+  ['Transformer distilled from PPO',1873,21,'imit'],
+  ['Hierarchical coach, PPO',1871,22,'rl'],
+  ['Transformer, imitation then PPO',1843,17,'rl'],
+  ['MLP, PPO',1742,22,'rl'],
+  ['Scripted bot',1587,17,'scr'],
+  ['Hierarchical coach, variant',1360,23,'rl'],
+  ['π<sub>0.5</sub> VLA, fine-tuned',1228,48,'vla'],
+  ['π<sub>0</sub> VLA, fine-tuned',1194,58,'vla'],
+  ['SmolVLA, fine-tuned',1189,62,'vla'],
+  ['Reference scripted bot',1000,0,'scr']
+ ];
+ var X0=950, X1=1950, TICKS=[1000,1200,1400,1600,1800];
+ var rowsEl=document.getElementById('op-rows'), axisEl=document.getElementById('op-axis'),
+     legEl=document.getElementById('op-legend'), detEl=document.getElementById('op-detail');
+ if(!rowsEl) return;
+ var NS='http://www.w3.org/2000/svg';
+ var pinned=-1, rowEls=[];
+
+ function swatch(k,w,h){
+  var K=KIND[k];
+  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><rect x="0.5" y="0.5" width="'+(w-1)+'" height="'+(h-1)+'" fill="'+(K.hatch?'url(#op-hatch)':K.fill)+'" stroke="'+K.dark+'"/></svg>';
+ }
+ var defs=document.createElementNS(NS,'svg');
+ defs.setAttribute('width','0'); defs.setAttribute('height','0'); defs.style.position='absolute';
+ defs.innerHTML='<defs><pattern id="op-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#7fb0dc"/><rect width="1.2" height="5" fill="#F8F7F2"/></pattern></defs>';
+ document.body.appendChild(defs);
+
+ legEl.innerHTML=ORDER.map(function(k){return '<span>'+swatch(k,16,11)+KIND[k].label+'</span>';}).join('');
+ ROWS.forEach(function(r,i){
+  var b=document.createElement('button'); b.className='op-row'; b.type='button';
+  b.innerHTML='<span class="op-name">'+r[0]+'</span><span class="op-strip"></span><span class="op-val">'+r[1]+'</span>';
+  b.addEventListener('mouseenter',function(){show(i);});
+  b.addEventListener('focus',function(){show(i);});
+  b.addEventListener('mouseleave',function(){show(pinned);});
+  b.addEventListener('click',function(){pinned=(pinned===i?-1:i); show(i);});
+  rowsEl.appendChild(b); rowEls.push(b);
+ });
+ function show(i){
+  rowEls.forEach(function(r,j){r.classList.toggle('sel',j===i);});
+  if(i<0){detEl.innerHTML='<span>Hover or tap a policy.</span>';return;}
+  var r=ROWS[i], K=KIND[r[3]];
+  var note=r[2]===0?'Fixed at 1000.':(r[3]==='vla'?'Few games, limited data: rating uncertain.':'');
+  detEl.innerHTML=swatch(r[3],16,11)+'<b>'+r[0]+'</b><span class="m">ELO '+r[1]+' · '+K.label.toUpperCase()+'</span>'+(note?'<span>'+note+'</span>':'');
+ }
+ function draw(){
+  var strips=rowsEl.querySelectorAll('.op-strip'); if(!strips.length) return;
+  var w=Math.floor(strips[0].getBoundingClientRect().width), h=Math.floor(strips[0].getBoundingClientRect().height);
+  if(w<40) return;
+  var pad=6, sx=function(v){return pad+(v-X0)/(X1-X0)*(w-2*pad);};
+  var grid=TICKS.map(function(t){return '<line x1="'+sx(t).toFixed(1)+'" x2="'+sx(t).toFixed(1)+'" y1="-4" y2="'+(h+4)+'" stroke="'+(t===1000?'#C9C8C0':'#E6E5DC')+'" stroke-width="1"/>';}).join('');
+  ROWS.forEach(function(r,i){
+   var K=KIND[r[3]], c=h/2, hh=Math.min(11,h/2-2), mark;
+   if(r[2]===0){ var x=sx(r[1]);
+    mark='<path d="M'+x+' '+(c-7)+'L'+(x+7)+' '+c+'L'+x+' '+(c+7)+'L'+(x-7)+' '+c+'Z" fill="'+K.fill+'" stroke="'+K.dark+'" stroke-width="1.2"/>';
+   } else {
+    var up=[], dn=[], n=40;
+    for(var j=0;j<=n;j++){ var z=-3+6*j/n, xv=sx(r[1]+z*r[2]), d=hh*Math.exp(-0.5*z*z);
+     up.push(xv.toFixed(1)+' '+(c-d).toFixed(1)); dn.unshift(xv.toFixed(1)+' '+(c+d).toFixed(1)); }
+    mark='<path d="M'+up.join('L')+'L'+dn.join('L')+'Z" fill="'+(K.hatch?'url(#op-hatch)':K.fill)+'" stroke="'+K.dark+'" stroke-width="1.2" stroke-linejoin="round"/>'+
+     '<line x1="'+sx(r[1]).toFixed(1)+'" x2="'+sx(r[1]).toFixed(1)+'" y1="'+(c-hh)+'" y2="'+(c+hh)+'" stroke="'+(r[3]==='rl'?'#F8F7F2':K.dark)+'" stroke-width="1.2"/>';
+   }
+   strips[i].innerHTML='<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+grid+mark+'</svg>';
+  });
+  var ax='<line x1="'+sx(X0)+'" x2="'+sx(X1)+'" y1="0.5" y2="0.5" stroke="#191A1B" stroke-width="1"/>';
+  TICKS.forEach(function(t){ax+='<line x1="'+sx(t).toFixed(1)+'" x2="'+sx(t).toFixed(1)+'" y1="0" y2="5" stroke="#191A1B"/><text x="'+sx(t).toFixed(1)+'" y="18" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#4A4A44">'+t+'</text>';});
+  ax+='<text x="'+(w/2)+'" y="36" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="1.2" fill="#86867E">ELO RATING</text>';
+  axisEl.innerHTML='<svg width="'+w+'" height="40" viewBox="0 0 '+w+' 40" aria-hidden="true" style="overflow:visible">'+ax+'</svg>';
+ }
+ show(-1); draw();
+ var rt; window.addEventListener('resize',function(){clearTimeout(rt); rt=setTimeout(draw,80);});
+ document.addEventListener('fb:show',draw);
+ if(document.fonts&&document.fonts.ready) document.fonts.ready.then(draw);
+})();
+</script>
+
+<script>
+/* Simon Says clips: one video per tab. Only the shown clip plays, and only while it is in view. */
+(function(){
+ var box=document.getElementById('ss-vids'); if(!box) return;
+ var vids=box.querySelectorAll('video'), tabs=document.querySelectorAll('#ss-tabs .rb-tab'), instr=document.getElementById('ss-instr');
+ var cur=0, inView=false, reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function sync(){
+  vids.forEach(function(v,i){
+   if(i===cur&&inView&&!reduce){v.muted=true; var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){});}
+   else v.pause();});
+ }
+ tabs.forEach(function(b){b.addEventListener('click',function(){
+  tabs.forEach(function(y){y.classList.toggle('on',y===b); y.setAttribute('aria-selected',y===b);});
+  cur=+b.dataset.i;
+  vids.forEach(function(v,i){v.hidden=i!==cur; if(i===cur){try{v.currentTime=0;}catch(e){}}});
+  instr.textContent=vids[cur].dataset.instr; var op=document.getElementById('ss-opp'); if(op) op.textContent=vids[cur].dataset.opp||''; sync();});});
+ if(reduce) vids.forEach(function(v){v.controls=true;});
+ if('IntersectionObserver' in window){
+  new IntersectionObserver(function(es){inView=es[es.length-1].isIntersecting; sync();},{threshold:0.25}).observe(box);
+ } else { inView=true; sync(); }
+})();
+</script>
+<script>
+/* Keep the Open Play and Simon Says figures the same height whichever tab is shown, so the page below never moves. */
+(function(){
+ function lockGroup(box,panels){
+  if(!box) return; box.style.minHeight='';
+  var shown=panels.map(function(p){return p.hidden;}), m=0;
+  panels.forEach(function(p){panels.forEach(function(q){q.hidden=(q!==p);}); m=Math.max(m,box.getBoundingClientRect().height);});
+  panels.forEach(function(p,i){p.hidden=shown[i];});
+  box.style.minHeight=Math.ceil(m)+'px';
+ }
+ function lockText(el,texts){
+  if(!el) return; el.style.minHeight=''; var cur=el.textContent, m=0;
+  texts.forEach(function(t){el.textContent=t; m=Math.max(m,el.getBoundingClientRect().height);});
+  el.textContent=cur; el.style.minHeight=Math.ceil(m)+'px';
+ }
+ function lockAll(){
+  var ov=document.getElementById('op-views');
+  if(ov) lockGroup(ov,Array.prototype.slice.call(ov.querySelectorAll('[data-op]')));
+  var vids=Array.prototype.slice.call(document.querySelectorAll('#ss-vids video'));
+  lockText(document.getElementById('ss-instr'),vids.map(function(v){return v.dataset.instr||'';}));
+  lockText(document.getElementById('ss-opp'),vids.map(function(v){return v.dataset.opp||'';}));
+ }
+ var t; function later(){clearTimeout(t); t=setTimeout(lockAll,150);}
+ window.addEventListener('load',lockAll); window.addEventListener('resize',later);
+ document.querySelectorAll('#op-views img').forEach(function(i){i.addEventListener('load',later);});
+ if(document.fonts&&document.fonts.ready) document.fonts.ready.then(later);
+})();
+</script>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9527b08365d44bf691dd988606c7716a"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
