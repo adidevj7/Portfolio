@@ -657,7 +657,7 @@
   function kFor(W, H) { var k = Math.min(window.devicePixelRatio || 1, 2); while (W * H * k * k > 1.3e6 && k > 1) k -= 0.25; return Math.max(1, k); }
 
   /* ================= days and saves ================= */
-  var START = '2026-10-30', PAR = 2, MAXP = 10, ARCHIVE_DAYS = 10;
+  var START = '2026-12-11', PAR = 2, MAXP = 10, ARCHIVE_DAYS = 10;
   // Par comes from PGA TOUR average putts to hole out (Broadie, 2011): 1.50 from 8 ft, 2.0 from 33 ft.
   // Under 1.5 is a par 1, up to 2.0 a par 2, and past 33 ft (more than two putts on average) a par 3.
   function parFor(ft) { var f = Math.round(ft); return f < 8 ? 1 : f <= 33 ? 2 : 3; }
