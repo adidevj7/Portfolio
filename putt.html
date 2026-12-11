@@ -506,7 +506,7 @@
                -18,18.6, -18.6,13, -21,7, -19.4,1, -22,-6, -19.6,-13, -23,-21, -22,-27, -29,-33, -45,-38, -70,-42, -80,10, -70,70, 0,80, 70,70, 85,0]],
       tilt: [1,1.6], humps: [[10,-3,4,2,1],[-9,3,4.5,1.5,-1]], ball: [-3.5,-11.5], hole: [4,11.5] },
 
-    { n: 'Road Hole', course: 'St Andrews Old Course, 17th', t: 1, stimp: 10, view: [-27, 27, -28, 34], links: true,
+    { n: 'Road Hole', course: 'St Andrews Old Course, 17th', oob: function (x, y) { return y > 5.5 + (14 - x) * 0.6136 + 6.2; }, t: 1, stimp: 10, view: [-27, 27, -28, 34], links: true,
       pal: { g: '#86b954', f: '#79a64c', r: '#b0aa62', s: '#eadcae', w: '#5f93a3', deep: '#2f5f70' },
       g: [[8,-15.4, 15,-16.2, 20,-12.4, 20,-6.4, 15,-1.6, 8,3.6, 1,7.4, -6,11.8, -13,15.8, -19,14.8, -21.4,9.4, -18.8,4.4, -13,0.6, -9,-1.4, -4,-2.2, -0.6,-5, 0,-8.6, 3,-12.4]],
       sand: [{ p: [-9.4,-6.6, -7.2,-3.8, -3.6,-3.4, -1.6,-5.8, -1.8,-9.4, -4.4,-11.6, -8,-10.8, -9.6,-8.8], deep: 1, sod: 1 }],
@@ -543,7 +543,7 @@
       water: [[-70,-36, -44,-27, -34,-17, -29,-7, -28,2, -26.4,10, -23.4,17.4, -17,19.4, -12,18.2, -8,20, 0,19.6, 6,23, 12,23.4, 17,27, 28,28.6, 40,34, 70,37, 80,75, 0,90, -85,75, -90,0]],
       tilt: [0,2], humps: [[-2,2.5,3.2,2.2,1],[10,-11,4,2,-1],[-13,12,3.5,1.5,1]], ball: [12.5,-4], hole: [-13.5,6] },
 
-    { n: 'St Andrews 18', course: 'St Andrews Old Course, 18th', t: 1, stimp: 10, view: [-28, 43, -33, 45], links: true,
+    { n: 'St Andrews 18', course: 'St Andrews Old Course, 18th', oob: function (x) { return x > 25; }, t: 1, stimp: 10, view: [-28, 43, -33, 45], links: true,
       pal: { g: '#86b954', f: '#7aa84c', r: '#9aad58', s: '#eadcae', w: '#5f93a3', deep: '#2f5f70' },
       g: [[-13.6,-20.4, -7,-19.6, -3,-14, 4,-12, 13,-10.4, 19,-5, 21.2,3.6, 17.4,12.4, 9,17, -2,16.4, -11,14.6, -17.6,9.4, -19.8,1.6, -17.2,-5, -19.8,-11, -18,-17.4]],
       hollow: [-11.5,-11,3.8], tilt: [1.2,1.8], humps: [[-11.5,-11,4.5,4.2,-1],[11,12,6,1.6,1]], ball: [-11,-13], hole: [6,6] },
@@ -712,7 +712,7 @@
   // a real green is drawn as described: no wobble, no rotation, slopes as given
   function makeFamous(F) {
     var v = F.view;
-    var G = { name: F.n, course: F.course, arch: -1, themeIdx: F.t, T: THEMES[F.t], fam: F, flag: F.flag || THEMES[F.t].flag,
+    var G = { name: F.n, course: F.course, arch: -1, themeIdx: F.t, T: THEMES[F.t], fam: F, oob: F.oob, flag: F.flag || THEMES[F.t].flag,
       bbox: { x0: v[0], x1: v[1], y0: v[2], y1: v[3] }, bw: v[1] - v[0], bh: v[3] - v[2], m: 0.5, FR_W: 3.0, stimp: F.stimp };
     var dom = { x0: v[0] - 34, y0: v[2] - 16, x1: v[1] + 34, y1: v[3] + 16 };
     var grid = function () {
@@ -2181,25 +2181,36 @@
   var DT = 1 / 240, acc = 0, fcount = 0;
   var LIE = ['', 'On the fringe · ', 'In the rough · ', 'In the sand · '];
   function pt() { return [Math.round(ball.x * 100) / 100, Math.round(ball.y * 100) / 100]; }   // trail points at 0.01 ft keep the saved round small
+  // In play is the 1 : 1.15 picture of the green, the same on every screen, less anything past a fence or wall
+  var EDGE = (function () {
+    var f = fitView(G, 1, 1.15);
+    return { x0: -f.OX / f.S, x1: (1 - f.OX) / f.S, y0: (f.OY - 1.15) / f.S, y1: f.OY / f.S };
+  })();
+  function isOut(x, y) { return x < EDGE.x0 || x > EDGE.x1 || y < EDGE.y0 || y > EDGE.y1 || !!(G.oob && G.oob(x, y)); }
+  // checked after every move, so a ball can never come to rest out of bounds or in water
+  function hazard() {
+    if (isOut(ball.x, ball.y)) { penalty('Out of bounds! +2 strokes, back to your last spot', 2, true); return true; }
+    if (G.cls(ball.x, ball.y) === 4) { penalty('Splash! +1 stroke, back to your last spot', 1); return true; }
+    return false;
+  }
   function step() {
     var cls = G.cls(ball.x, ball.y);
-    if (cls === 4) return penalty('Splash! +1 stroke, back to your last spot');
-    if (ball.x < G.bbox.x0 - 10 || ball.x > G.bbox.x1 + 10 || ball.y < G.bbox.y0 - 10 || ball.y > G.bbox.y1 + 10) return penalty('Out of bounds! +1 stroke, back to your last spot');
     var fr = FR * MULT[cls], sp = Math.hypot(ball.vx, ball.vy);
     if (sp > 0) { var dd = Math.min(sp, fr * DT); ball.vx -= ball.vx / sp * dd; ball.vy -= ball.vy / sp * dd; }
     G.grad(ball.x, ball.y);
     var ax = -SLOPE_G * G.gx, ay = -SLOPE_G * G.gy;
     ball.vx += ax * DT; ball.vy += ay * DT;
     ball.x += ball.vx * DT; ball.y += ball.vy * DT; simT += DT;
+    if (hazard()) return;
     if ((++fcount & 3) === 0) cur.push(pt());
     sp = Math.hypot(ball.vx, ball.vy);
     var dh = Math.hypot(ball.x - HOLE.x, ball.y - HOLE.y);
     if (dh < HR && cls <= 2 && sp < 2.8 * (1 - 0.6 * dh / HR)) { ball.x = HOLE.x; ball.y = HOLE.y; holed = true; return stop(true); }
     if ((sp < 0.08 && Math.hypot(ax, ay) < fr) || simT > 25) stop(false);
   }
-  function penalty(msg) {
-    strokes = Math.min(strokes + 1, MAXP); cur.push(pt()); trails.push(cur); cur = [];
-    log.push({ pen: true }); toast(msg);
+  function penalty(msg, n, oob) {
+    strokes = Math.min(strokes + n, MAXP); cur.push(pt()); trails.push(cur); cur = [];
+    log.push(oob ? { pen: true, oob: true } : { pen: true }); toast(msg);
     ball.x = rest.x; ball.y = rest.y; ball.vx = ball.vy = 0; state = 'ready';
     drawChips(); finishIfCapped(); save();
   }
@@ -2301,6 +2312,7 @@
     if (sig === lastSig) return;
     lastSig = '';                               // stays dirty if a draw below throws
     ctx.drawImage(bg, 0, 0, V.W, V.H);
+    drawEdge();
     if (showArrows) drawArrows();
     drawTrails();
     var T = drawHoleFlag();
@@ -2310,6 +2322,13 @@
     if (!G.fam) drawFlag(T);                    // a famous green's flag waves on the life canvas
     drawAim();
     lastSig = sig;
+  }
+  function drawEdge() {
+    var l = Math.max(0, sx(EDGE.x0)), r = Math.min(V.W, sx(EDGE.x1)), t = Math.max(0, sy(EDGE.y1)), b = Math.min(V.H, sy(EDGE.y0));
+    if (l < 1.5 && t < 1.5 && V.W - r < 1.5 && V.H - b < 1.5) return;
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.fillRect(0, 0, V.W, t); ctx.fillRect(0, b, V.W, V.H - b); ctx.fillRect(0, t, l, b - t); ctx.fillRect(r, t, V.W - r, b - t);
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.5; ctx.strokeRect(l, t, r - l, b - t);
   }
   // a canvas the browser dropped while the tab was in the background comes back blank: repaint it
   cv.addEventListener('contextrestored', function () { lastSig = ''; fit(true); });
@@ -2326,7 +2345,7 @@
   // Wordle-style: one row per putt, in order; the closer it finished, the further the row fills
   function puttRows(lg) {
     return lg.map(function (l) {
-      if (l.pen) return '🟦🟦🟦🟦🟦 penalty';
+      if (l.pen) return l.oob ? '⬛⬛⬛⬛⬛ out of bounds +2' : '🟦🟦🟦🟦🟦 water +1';
       if (l.hole) return '🟩🟩🟩🟩⛳';
       var n = l.rem >= 15 ? 1 : l.rem >= 6 ? 2 : l.rem >= 2 ? 3 : 4;
       return new Array(n + 1).join('🟩') + new Array(6 - n).join('⬜') + ' ' + fmtDist(l.rem);
@@ -2338,7 +2357,7 @@
   // several rounds on one line each: a single square per putt
   function roundLine(r) {
     return 'Round ' + r.a + (r.a < 10 ? '  ' : ' ') + r.log.map(function (l) {
-      return l.pen ? '💦' : l.hole ? '⛳' : l.rem >= 15 ? '🟥' : l.rem >= 6 ? '🟧' : l.rem >= 2 ? '🟨' : '🟩';
+      return l.pen ? (l.oob ? '🚫' : '💦') : l.hole ? '⛳' : l.rem >= 15 ? '🟥' : l.rem >= 6 ? '🟧' : l.rem >= 2 ? '🟨' : '🟩';
     }).join('') + '  ' + (r.x ? 'X' : r.s);
   }
   function bestRound() {
@@ -2470,7 +2489,7 @@
   // a save may be old (no tries/prior/holed), partial or corrupted: take only what checks out
   var okPt = function (p) { return Array.isArray(p) && isNum(p[0]) && isNum(p[1]); };
   if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
-    var spot = isNum(saved.x) && isNum(saved.y) && saved.x > G.bbox.x0 - 10 && saved.x < G.bbox.x1 + 10 && saved.y > G.bbox.y0 - 10 && saved.y < G.bbox.y1 + 10 && G.cls(saved.x, saved.y) !== 4;
+    var spot = isNum(saved.x) && isNum(saved.y) && !isOut(saved.x, saved.y) && G.cls(saved.x, saved.y) !== 4;
     if (spot) { rest.x = ball.x = saved.x; rest.y = ball.y = saved.y; }
     log = Array.isArray(saved.log) ? saved.log.filter(function (l) { return l && typeof l === 'object'; }) : [];
     trails = Array.isArray(saved.trails) ? saved.trails.filter(function (t) { return Array.isArray(t) && t.every(okPt); }) : [];
