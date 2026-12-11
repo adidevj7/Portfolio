@@ -1915,7 +1915,7 @@
   PAR = parFor(G.dist);
   var saveKey = 'potd4:' + KEY + ':' + (qn('a') || '') + (qn('t') || '') + (qn('p') || '');
 
-  var HOLE = G.hole, HR = 3.2 / 12, FR = 18 / G.stimp, SLOPE_G = 23;
+  var HOLE = G.hole, CUP = 0.8, FR = 18 / G.stimp, SLOPE_G = 23;
   var MULT = [1, 1.9, 5, 11, 0];
   var VMAX = Math.sqrt(2 * 1.8 * 80);   // fixed pull-to-speed map, so a faster green rolls farther for the same pull
   var speedWord = G.stimp < 9 ? 'Slow' : G.stimp < 10.5 ? 'Medium' : G.stimp < 12 ? 'Fast' : 'Lightning';
@@ -2172,6 +2172,7 @@
   function shoot(ux, uy, pw, touch) {
     var v = speedOf(pw, touch);
     ball.vx = ux * v; ball.vy = uy * v; simT = 0;
+    ball.rim = null; ball.near = ball.met = false; ball.hop = 0;
     cur = [pt()]; state = 'rolling'; last = performance.now(); acc = 0;
     strokes++; drawChips(); save();             // saved now so a reload mid-roll can't take the putt back
     wake();
@@ -2193,7 +2194,64 @@
     if (G.cls(ball.x, ball.y) === 4) { penalty('Splash! +1 stroke, back to your last spot', 1); return true; }
     return false;
   }
+  /* The cup. What happens depends on how fast the ball is going and how far off centre it crosses:
+     dead weight drops, a firm one on the edge loops round, a bit too firm lips out, and a fast one
+     clatters the back of the cup and drops, or is knocked off line. */
+  var REACH = 1.3,      // the lip is felt out to this many cup radii
+      VC = 5.8,         // fastest dead-centre putt that simply drops, ft/s (a real hole takes about 5.3)
+      HOP = 0.3;
+  function turn(a, keep) {
+    var c = Math.cos(a), n = Math.sin(a), x = ball.vx, y = ball.vy;
+    ball.vx = (x * c - y * n) * keep; ball.vy = (x * n + y * c) * keep;
+  }
+  // carry the ball round the rim for `sweep` radians, then drop it in or let it go at `out` ft/s
+  function ride(dir, sweep, inside, out) {
+    var rx = ball.x - HOLE.x, ry = ball.y - HOLE.y, r = Math.hypot(rx, ry);
+    ball.rim = { t: 0, T: Math.max(0.14, sweep / 6.2832), a: Math.atan2(ry, rx), r: r, edge: Math.max(r, CUP * 0.8), dir: dir, sweep: sweep, inside: inside, out: out || 0 };
+  }
+  function rimStep() {
+    var m = ball.rim; m.t += DT; simT += DT;
+    var p = Math.min(1, m.t / m.T), a = m.a + m.dir * m.sweep * p * (1.5 - 0.5 * p);
+    var r = m.r + (m.edge - m.r) * Math.min(1, p / 0.15);
+    if (m.inside) { if (p > 0.6) r *= (1 - p) / 0.4; } else r += (CUP * REACH * 1.03 - r) * p * p * p;
+    ball.x = HOLE.x + Math.cos(a) * r; ball.y = HOLE.y + Math.sin(a) * r;
+    if ((++fcount & 3) === 0) cur.push(pt());
+    if (p < 1) return;
+    ball.rim = null;
+    if (m.inside) return dropIn();
+    var h = a + m.dir * (Math.PI / 2 - 0.3);
+    ball.vx = Math.cos(h) * m.out; ball.vy = Math.sin(h) * m.out;
+    toast('Lip out!');
+  }
+  function dropIn() { ball.x = HOLE.x; ball.y = HOLE.y; ball.rim = null; holed = true; return stop(true); }
+  // true when the ball has been taken by the rim this step
+  function meetCup(sp) {
+    var rx = ball.x - HOLE.x, ry = ball.y - HOLE.y, dh = Math.hypot(rx, ry);
+    if (dh >= CUP * REACH) { ball.near = ball.met = false; return false; }
+    if (ball.met) return false;                 // one verdict per visit
+    if (rx * ball.vx + ry * ball.vy < 0) { ball.near = true; if (dh > CUP * 0.3) return false; }   // wait for the closest point
+    if (!ball.near) return false;               // starting beside the hole and rolling away
+    ball.near = false; ball.met = true;
+    var spin = rx * ball.vy - ry * ball.vx, dir = spin >= 0 ? 1 : -1;     // which way round the hole it is going
+    var b = Math.abs(spin) / (sp || 1) / CUP, u = sp / VC;
+    if (b > 1) {                                // brushes the lip: bends toward the hole
+      turn(dir * 0.5 * (REACH - b) / (REACH - 1) / Math.max(1, 2.5 * u), 0.9);
+      return false;
+    }
+    var q = u / (1 - 0.65 * b * b);             // 1 is the most this line can take
+    if (q <= 1) ride(dir, b > 0.7 && u > 0.2 ? 6.2832 : b > 0.45 && u > 0.2 ? 3.1416 : 0.6, true);
+    else if (b >= 0.4 && q <= 1.15) ride(dir, 7, true);                              // all the way round, then in
+    else if (b >= 0.4 && q <= 1.55) ride(dir, 4.7 - 7 * (q - 1.15), false, Math.max(1.2, sp * 0.45));
+    else if (b < 0.4 && q <= 1.25) { ball.hop = HOP; ride(dir, 2.8, true); }         // off the back of the cup and down
+    else {                                      // too fast: pops off the lip, off line
+      ball.hop = HOP;
+      turn(dir * Math.min(1.1, 1.5 * b / q + 0.05), q < 1.9 ? 0.6 : 0.82);
+      return false;
+    }
+    return true;
+  }
   function step() {
+    if (ball.rim) return rimStep();
     var cls = G.cls(ball.x, ball.y);
     var fr = FR * MULT[cls], sp = Math.hypot(ball.vx, ball.vy);
     if (sp > 0) { var dd = Math.min(sp, fr * DT); ball.vx -= ball.vx / sp * dd; ball.vy -= ball.vy / sp * dd; }
@@ -2203,10 +2261,13 @@
     ball.x += ball.vx * DT; ball.y += ball.vy * DT; simT += DT;
     if (hazard()) return;
     if ((++fcount & 3) === 0) cur.push(pt());
+    if (ball.hop > 0) ball.hop -= DT;
+    if (meetCup(Math.hypot(ball.vx, ball.vy))) return;
     sp = Math.hypot(ball.vx, ball.vy);
-    var dh = Math.hypot(ball.x - HOLE.x, ball.y - HOLE.y);
-    if (dh < HR && cls <= 2 && sp < 2.8 * (1 - 0.6 * dh / HR)) { ball.x = HOLE.x; ball.y = HOLE.y; holed = true; return stop(true); }
-    if ((sp < 0.08 && Math.hypot(ax, ay) < fr) || simT > 25) stop(false);
+    if ((sp < 0.08 && Math.hypot(ax, ay) < fr) || simT > 25) {
+      if (Math.hypot(ball.x - HOLE.x, ball.y - HOLE.y) < CUP * 1.1) return dropIn();   // hanging on the lip
+      stop(false);
+    }
   }
   function penalty(msg, n, oob) {
     strokes = Math.min(strokes + n, MAXP); cur.push(pt()); trails.push(cur); cur = [];
@@ -2236,7 +2297,7 @@
 
   /* drawing */
   function drawHoleFlag() {
-    var x = sx(HOLE.x), y = sy(HOLE.y), r = Math.max(HR * V.S, 8), T = THEMES[G.themeIdx];
+    var x = sx(HOLE.x), y = sy(HOLE.y), r = Math.max(CUP * V.S, 8.5), T = THEMES[G.themeIdx];
     ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.arc(x, y + 1, r + 2.5, 0, 7); ctx.fill();
     ctx.fillStyle = '#0b140e'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r + 1, 0, 7); ctx.stroke();
@@ -2318,10 +2379,20 @@
     var T = drawHoleFlag();
     // ring where the first putt started
     if (log.length || state !== 'ready') { ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(sx(G.start.x), sy(G.start.y), 6, 0, 7); ctx.stroke(); }
-    drawBall(ball.x, ball.y, holed ? 1 - sink : 1);
+    drawRolling();
     if (!G.fam) drawFlag(T);                    // a famous green's flag waves on the life canvas
     drawAim();
     lastSig = sig;
+  }
+  // on a small screen the cup is drawn a little larger than it plays, so a rim ride is widened to match
+  function drawRolling() {
+    var x = ball.x, y = ball.y, size = holed ? 1 - sink : 1, m = state === 'rolling' && ball.rim;
+    if (m) {
+      var wide = 1 + (Math.max(1, 8.5 / (CUP * V.S)) - 1) * Math.sin(Math.PI * Math.min(1, m.t / m.T));
+      x = HOLE.x + (x - HOLE.x) * wide; y = HOLE.y + (y - HOLE.y) * wide;
+    }
+    if (state === 'rolling' && ball.hop > 0) size *= 1 + 0.6 * Math.sin(Math.PI * ball.hop / HOP);
+    drawBall(x, y, size);
   }
   function drawEdge() {
     var l = Math.max(0, sx(EDGE.x0)), r = Math.min(V.W, sx(EDGE.x1)), t = Math.max(0, sy(EDGE.y1)), b = Math.min(V.H, sy(EDGE.y0));
