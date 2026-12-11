@@ -779,7 +779,7 @@
   PAR = parFor(G.dist);
   var saveKey = 'potd4:' + KEY + ':' + (qn('a') || '') + (qn('t') || '') + (qn('p') || '');
 
-  var HOLE = G.hole, HR = 2.125 / 12, FR = 18 / G.stimp, SLOPE_G = 23;
+  var HOLE = G.hole, HR = 3.2 / 12, FR = 18 / G.stimp, SLOPE_G = 23;
   var MULT = [1, 1.9, 5, 11, 0];
   var VMAX = Math.sqrt(2 * 1.8 * 80);   // fixed pull-to-speed map, so a faster green rolls farther for the same pull
   var speedWord = G.stimp < 9 ? 'Slow' : G.stimp < 10.5 ? 'Medium' : G.stimp < 12 ? 'Fast' : 'Lightning';
@@ -1059,7 +1059,7 @@
 
   /* drawing */
   function drawHoleFlag() {
-    var x = sx(HOLE.x), y = sy(HOLE.y), r = Math.max(HR * V.S, 5.5), T = THEMES[G.themeIdx];
+    var x = sx(HOLE.x), y = sy(HOLE.y), r = Math.max(HR * V.S, 8), T = THEMES[G.themeIdx];
     ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.arc(x, y + 1, r + 2.5, 0, 7); ctx.fill();
     ctx.fillStyle = '#0b140e'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r + 1, 0, 7); ctx.stroke();
