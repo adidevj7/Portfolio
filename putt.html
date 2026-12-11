@@ -471,16 +471,16 @@
   // dates before this keep the first eleven shapes, so greens already played never change
   var NEW_SHAPES_FROM = '2026-12-12', FIRST_SHAPES = 11;
   var SPECIAL = {                                              // hand-picked days: shape, colors, stimp
-    '2026-12-11': { a: 12, t: 0, s: 10 },                      // Causeway
+    '2026-12-11': { a: 10, t: 0, s: 11, salt: 7 },             // Atoll, a harder par 2
     '2026-12-12': { a: 11, t: 6, s: 10 }                       // Island Green
   };
 
   /* ================= green generation ================= */
   function makeGreen(key, force) {
     force = force || {};
-    var rng = mulberry32(xmur3(key));
-    var R = function (a, b) { return a + (b - a) * rng(); };
     var date = key.indexOf('putt-of-the-day:') === 0 ? key.slice(16) : '', sp = SPECIAL[date];
+    var rng = mulberry32(xmur3(sp && sp.salt ? key + '#' + sp.salt : key));   // salt: another layout for a hand-picked day
+    var R = function (a, b) { return a + (b - a) * rng(); };
     var ai = Math.floor(rng() * (date && date < NEW_SHAPES_FROM ? FIRST_SHAPES : ARCHS.length)), ti = Math.floor(rng() * THEMES.length);
     rng();                                      // unused draw, keeps each day's green unchanged
     if (sp) { ai = sp.a; ti = sp.t; }
@@ -673,8 +673,10 @@
   var dayOf = function (n) { return new Date(utc(START) + (n - 1) * 864e5).toISOString().slice(0, 10); };
   var shortDate = function (s) { return MONTHS[+s.slice(5, 7) - 1] + ' ' + (+s.slice(8, 10)); };
   var longDate = function (s) { return shortDate(s) + (s.slice(0, 4) === NOW.slice(0, 4) ? '' : ', ' + s.slice(0, 4)); };
-  // the archive holds the days before today, no further back than ARCHIVE_DAYS or No. 1
-  var NEWEST = numberOf(NOW) - 1, OLDEST = Math.max(1, numberOf(NOW) - ARCHIVE_DAYS);
+  // the archive holds the ten days before today
+  var NEWEST = numberOf(NOW) - 1, OLDEST = numberOf(NOW) - ARCHIVE_DAYS;
+  // greens dated before No. 1 are named by their date only
+  var puttName = function (n) { return n >= 1 ? 'No. ' + n : shortDate(dayOf(n)); };
   var dailyKey = function (s) { return 'putt-of-the-day:' + s; };
   var isNum = function (v) { return typeof v === 'number' && isFinite(v); };
   var count = function (v, lo) { return isNum(v) ? Math.max(lo, Math.floor(v)) : lo; };
@@ -754,7 +756,7 @@
         card.href = '?d=' + date;
         card.id = 'n' + n;
         card.setAttribute('data-day', date);
-        card.innerHTML = '<canvas width="200" height="230" aria-hidden="true"></canvas><b>&nbsp;</b><small>No. ' + n + ' · ' + longDate(date) + '</small><small class="facts">&nbsp;</small><small class="res"></small>';
+        card.innerHTML = '<canvas width="200" height="230" aria-hidden="true"></canvas><b>&nbsp;</b><small>' + (n >= 1 ? 'No. ' + n + ' · ' : '') + longDate(date) + '</small><small class="facts">&nbsp;</small><small class="res"></small>';
         card.querySelector('.res').textContent = savedLine(date);
         list.appendChild(card);
         cards.push(card);
@@ -807,7 +809,7 @@
   var VMAX = Math.sqrt(2 * 1.8 * 80);   // fixed pull-to-speed map, so a faster green rolls farther for the same pull
   var speedWord = G.stimp < 9 ? 'Slow' : G.stimp < 10.5 ? 'Medium' : G.stimp < 12 ? 'Fast' : 'Lightning';
 
-  document.getElementById('issue').textContent = seedParam ? 'Gallery green' : (number >= 1 ? 'No. ' + number : 'Preview') + ' · ' + (daily ? dateLabel : longDate(day));
+  document.getElementById('issue').textContent = seedParam ? 'Gallery green' : number >= 1 ? 'No. ' + number + ' · ' + (daily ? dateLabel : longDate(day)) : daily ? 'Preview · ' + dateLabel : longDate(day);
 
   /* page furniture for greens that aren't today's */
   var onward = null;                            // where a finished past or practice green points next
@@ -824,7 +826,7 @@
       byId('foot').innerHTML = '<a href="putt.html">Today\u2019s putt</a> · <a href="?archive">Past Putts of the Day</a>';
       return;
     }
-    document.title = 'No. ' + number + ' · Past Putts of the Day';
+    document.title = puttName(number) + ' · Past Putts of the Day';
     byId('title').innerHTML = 'Past Putt of the <em>Day</em>';
     byId('sub').textContent = 'The putt of the day for ' + longDate(day) + ', on the same green. Just for fun. Par is ' + PAR + '.';
     fourth.parentNode.removeChild(fourth);
@@ -835,11 +837,11 @@
     var none = function (text) { return '<span class="na" aria-hidden="true">' + text + '</span>'; };
     var nav = document.createElement('nav');
     nav.className = 'tools'; nav.setAttribute('aria-label', 'Past Putts of the Day');
-    nav.innerHTML = (number > OLDEST ? link('← No. ' + (number - 1), '?d=' + dayOf(number - 1)) : none('← Older')) +
+    nav.innerHTML = (number > OLDEST ? link('← ' + puttName(number - 1), '?d=' + dayOf(number - 1)) : none('← Older')) +
       link('Past Putts', back) + link('Today\u2019s putt', 'putt.html') +
-      (newer ? link('No. ' + (number + 1) + ' →', '?d=' + dayOf(number + 1)) : none('Newer →'));
+      (newer ? link(puttName(number + 1) + ' →', '?d=' + dayOf(number + 1)) : none('Newer →'));
     byId('tools').parentNode.insertBefore(nav, byId('result'));
-    onward = { main: newer ? ['Next putt: No. ' + (number + 1) + ' →', '?d=' + dayOf(number + 1)] : ['Today\u2019s putt →', 'putt.html'], alt: ['Back to past putts', back] };
+    onward = { main: newer ? ['Next putt: ' + puttName(number + 1) + ' →', '?d=' + dayOf(number + 1)] : ['Today\u2019s putt →', 'putt.html'], alt: ['Back to past putts', back] };
     byId('foot').innerHTML = '<a href="' + back + '">Past Putts of the Day</a> · <a href="?gallery">All greens</a>';
   })();
   var onwardHtml = function (cls) { return '<a class="btn ' + cls + '" href="' + onward.main[1] + '">' + onward.main[0] + '</a>'; };
