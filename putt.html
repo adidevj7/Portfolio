@@ -453,16 +453,34 @@
       var L = [];
       for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4; L.push(circ(Math.cos(a) * 15 * s, Math.sin(a) * 15 * s, 6.5 * s)); }
       return { lobes: L, sand: [], water: [circ(0, 0, 8 * s)] };
+    } },
+    { n: 'Island Green', build: function (R, s) {
+      var W = [];
+      for (var i = 0; i < 18; i++) { var a = i * Math.PI / 9; W.push(circ(Math.cos(a) * 25 * s, Math.sin(a) * 25 * s, 5.5 * s)); }
+      return { lobes: [circ(0, 0, 17 * s), circ(R(-4, 4) * s, R(-4, 4) * s, 12 * s)], sand: [], water: W };
+    } },
+    { n: 'Causeway', build: function (R, s) {
+      return { lobes: [circ(0, -17 * s, 11 * s), circ(0, 17 * s, 11 * s), cap(0, -9 * s, 0, 9 * s, 4.5 * s)], sand: [circ(12 * s, -22 * s, 4 * s)],
+        water: [circ(-13 * s, 0, 7.5 * s), circ(13 * s, 0, 7.5 * s), circ(-20 * s, 0, 7 * s), circ(20 * s, 0, 7 * s)] };
+    } },
+    { n: 'Twin Ponds', build: function (R, s) {
+      return { lobes: [circ(-7 * s, 0, 15 * s), circ(7 * s, 0, 15 * s)], sand: [circ(0, 17 * s, 4 * s)],
+        water: [circ(-6 * s, 6 * s, 4.5 * s), circ(7 * s, -6 * s, 4.5 * s)] };
     } }
   ];
+  // dates before this keep the first eleven shapes, so greens already played never change
+  var NEW_SHAPES_FROM = '2026-12-12', FIRST_SHAPES = 11;
+  var SPECIAL = { '2026-12-11': { a: 11, t: 6, s: 10 } };      // hand-picked days: shape, colors, stimp
 
   /* ================= green generation ================= */
   function makeGreen(key, force) {
     force = force || {};
     var rng = mulberry32(xmur3(key));
     var R = function (a, b) { return a + (b - a) * rng(); };
-    var ai = Math.floor(rng() * ARCHS.length), ti = Math.floor(rng() * THEMES.length);
+    var date = key.indexOf('putt-of-the-day:') === 0 ? key.slice(16) : '', sp = SPECIAL[date];
+    var ai = Math.floor(rng() * (date && date < NEW_SHAPES_FROM ? FIRST_SHAPES : ARCHS.length)), ti = Math.floor(rng() * THEMES.length);
     rng();                                      // unused draw, keeps each day's green unchanged
+    if (sp) { ai = sp.a; ti = sp.t; }
     if (force.a != null) ai = clamp(+force.a | 0, 0, ARCHS.length - 1);
     if (force.t != null) ti = clamp(+force.t | 0, 0, THEMES.length - 1);
     var A = ARCHS[ai], T = THEMES[ti];
@@ -508,6 +526,7 @@
     G.sdW = water.length ? function (x, y) { return sdSet(x, y, water, 2); } : function () { return 1e9; };
 
     G.stimp = Math.round((8 + R(0, 5)) * 2) / 2;
+    if (sp) G.stimp = sp.s;
 
     // height map: tilt + broad humps and bowls + a couple of sharp ones
     var gs = [], n = 3 + Math.floor(R(0, 3));
@@ -675,7 +694,7 @@
     document.getElementById('play').style.display = 'none';
     document.getElementById('gallery').style.display = 'block';
     var host = document.getElementById('gal');
-    var picks = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 9];
+    var picks = [11, 12, 13, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
     var jobs = picks.map(function (a, n) {
       var t = (n * 5 + 2) % THEMES.length, p = n % 4, seed = 'gallery:' + n;
       var link = document.createElement('a');
@@ -702,6 +721,7 @@
   function savedLine(date) {
     var s = null;
     try { s = JSON.parse(localStorage.getItem('potd4:' + dailyKey(date) + ':')); } catch (e) {}
+    if (s && SPECIAL[date] && s.g !== ARCHS[SPECIAL[date].a].n) return '';
     if (!s || typeof s !== 'object' || Array.isArray(s)) return '';
     var n = count(s.strokes, 0), tries = count(s.tries, 1), prior = count(s.prior, 0);
     var log = Array.isArray(s.log) ? s.log : [], end = log[log.length - 1];
@@ -888,7 +908,7 @@
   var state = 'ready', aim = null, holed = false, sink = 0, last = 0, simT = 0, showArrows = false, pickedUp = false;
 
   function save() {
-    try { localStorage.setItem(saveKey, JSON.stringify({ x: rest.x, y: rest.y, log: log, trails: trails, strokes: strokes, tries: tries, prior: prior, par: PAR, rounds: rounds, done: state === 'done', holed: holed, pickedUp: pickedUp })); } catch (e) {}
+    try { localStorage.setItem(saveKey, JSON.stringify({ g: G.name, x: rest.x, y: rest.y, log: log, trails: trails, strokes: strokes, tries: tries, prior: prior, par: PAR, rounds: rounds, done: state === 'done', holed: holed, pickedUp: pickedUp })); } catch (e) {}
   }
   var toastT = 0;
   function toast(msg) {
@@ -1299,6 +1319,7 @@
   /* boot */
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(saveKey)); } catch (e) {}
+  if (saved && !seedParam && SPECIAL[day] && saved.g !== G.name) saved = null;
   // a save may be old (no tries/prior/holed), partial or corrupted: take only what checks out
   var okPt = function (p) { return Array.isArray(p) && isNum(p[0]) && isNum(p[1]); };
   if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
