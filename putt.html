@@ -470,7 +470,10 @@
   ];
   // dates before this keep the first eleven shapes, so greens already played never change
   var NEW_SHAPES_FROM = '2026-12-12', FIRST_SHAPES = 11;
-  var SPECIAL = { '2026-12-11': { a: 11, t: 6, s: 10 } };      // hand-picked days: shape, colors, stimp
+  var SPECIAL = {                                              // hand-picked days: shape, colors, stimp
+    '2026-12-11': { a: 12, t: 0, s: 10 },                      // Causeway
+    '2026-12-12': { a: 11, t: 6, s: 10 }                       // Island Green
+  };
 
   /* ================= green generation ================= */
   function makeGreen(key, force) {
