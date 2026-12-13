@@ -302,7 +302,7 @@
     </div>
 
     <div class="side">
-      <div class="tools" id="tools"><a id="reset" href="#" role="button">Reset putt</a><a id="contours" href="#" role="button">Hide contours</a><a id="arrows" href="#" role="button">Show slope arrows</a><a id="fourth" href="?archive">Past Putts of the Day</a></div>
+      <div class="tools three" id="tools"><a id="reset" href="#" role="button">Reset putt</a><a id="contours" href="#" role="button">Hide contours</a><a id="fourth" href="?archive">Past Putts of the Day</a></div>
 
       <section class="result" id="result">
         <p class="verdict" id="verdict"></p>
@@ -783,12 +783,22 @@
     var c = NOISE[(((j + 1) & 255) << 8) | (i & 255)], d = NOISE[(((j + 1) & 255) << 8) | ((i + 1) & 255)];
     return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
   }
+  // contour lines run from light on the high ground to dark in the low spots
+  function heightAt(G, x, y) { if (G.fam) { G.grad(x, y); return G.h; } return G.height(x, y); }
+  function heightSpan(G) {
+    if (G.hs) return G.hs;
+    var lo = 1e9, hi = -1e9;
+    for (var yy = G.bbox.y0; yy <= G.bbox.y1; yy += 1) for (var xx = G.bbox.x0; xx <= G.bbox.x1; xx += 1) {
+      G.warp(xx, yy); if (G.sdG(G.wx, G.wy) < -1) { var hh = heightAt(G, xx, yy); if (hh < lo) lo = hh; if (hh > hi) hi = hh; }
+    }
+    return (G.hs = { lo: lo, span: Math.max(hi - lo, 1e-6) });
+  }
   function paintFamous(G, W, H, S, OX, OY, k, noLines) {
     k = Math.max(1, Math.min(k, Math.sqrt(1.05e6 / (W * H))));   // a million pixels is plenty, and keeps phones quick
     var F = G.fam, P = F.pal, M = G.M, w = Math.round(W * k), h = Math.round(H * k);
     var c = document.createElement('canvas'); c.width = w; c.height = h;
     var cx = c.getContext('2d'), img = cx.createImageData(w, h), d = img.data;
-    var px = 1 / (S * k), CS = 0.075, FRW = G.FR_W;
+    var px = 1 / (S * k), CS = 0.075, FRW = G.FR_W, HS = noLines ? null : heightSpan(G);
     var cg = hex(P.g), cf = hex(P.f), cr = hex(P.r), cs = hex(P.s), cw = hex(P.w), cd = hex(P.deep);
     var cwaste = hex(P.waste || P.s), cdirt = P.dirt ? hex(P.dirt) : null;
     var rock = F.coast === 'rock', bunk = (F.sand || []).map(function (s) {
@@ -835,7 +845,7 @@
             if (gm * px / CS > 1e-5) {
               var vv = G.h / CS, e = Math.abs(vv - Math.round(vv)), dpx = e / (gm * px / CS);
               var ln = 1 - clamp((dpx - 0.3) / 0.8, 0, 1);
-              if (ln > 0) shade(1 - 0.24 * ln * ag);
+              if (ln > 0) { var tt = clamp((G.h - HS.lo) / HS.span, 0, 1), wl = ln * ag * 0.9; mix(22 + 215 * tt, 40 + 215 * tt, 26 + 190 * tt, wl); }
             }
           }
           // a crisp edge where the collar begins
@@ -1711,7 +1721,7 @@
     var w = Math.round(W * k), h = Math.round(H * k);
     var c = document.createElement('canvas'); c.width = w; c.height = h;
     var cx = c.getContext('2d'), img = cx.createImageData(w, h), d = img.data;
-    var T = G.T, px = 1 / (S * k), CS = 0.075, FRW = G.FR_W;
+    var T = G.T, px = 1 / (S * k), CS = 0.075, FRW = G.FR_W, HS = noLines ? null : heightSpan(G);
     var cov = function (v) { return clamp(v / px + 0.5, 0, 1); };
     for (var j = 0; j < h; j++) {
       var y = (OY - (j + 0.5) / k) / S;
@@ -1733,7 +1743,7 @@
           if (gm * px / CS > 1e-5) {
             var vv = G.height(x, y) / CS, e = Math.abs(vv - Math.round(vv)), dpx = e / (gm * px / CS);
             var ln = 1 - clamp((dpx - 0.3) / 0.8, 0, 1);
-            if (ln > 0) { var m = 1 - 0.24 * ln * ag; if (T.dark) { r += 40 * ln * ag; g += 40 * ln * ag; b += 40 * ln * ag; } else { r *= m; g *= m; b *= m; } }
+            if (ln > 0) { var tt = clamp((G.height(x, y) - HS.lo) / HS.span, 0, 1), wl = ln * ag * 0.9; r += ((22 + 215 * tt) - r) * wl; g += ((40 + 215 * tt) - g) * wl; b += ((26 + 190 * tt) - b) * wl; }
           }
         }
         var as = cov(-ds);
@@ -1763,9 +1773,7 @@
 
   /* ================= days and saves ================= */
   var START = '2026-12-11', PAR = 2, MAXP = 10, ARCHIVE_DAYS = 10;
-  // Par comes from PGA TOUR average putts to hole out (Broadie, 2011): 1.50 from 8 ft, 2.0 from 33 ft.
-  // Under 1.5 is a par 1, up to 2.0 a par 2, and past 33 ft (more than two putts on average) a par 3.
-  function parFor(ft) { var f = Math.round(ft); return f < 8 ? 1 : f <= 33 ? 2 : 3; }
+  function parFor() { return 2; }   // every putt is a par 2
   function scoreName(n, par) {
     var d = n - par;
     return d === -2 ? 'Eagle' : d === -1 ? 'Birdie' : d === 0 ? 'Par' : d === 1 ? 'Bogey' : d === 2 ? 'Double bogey' : '+' + d;
@@ -1843,7 +1851,7 @@
     var log = Array.isArray(s.log) ? s.log : [], end = log[log.length - 1];
     var holed = n > 0 && (!!s.holed || !!(s.done && end && end.hole));
     var again = tries > 1 ? ' · attempt ' + tries : '';
-    if (holed) return 'Holed in ' + n + ' (' + scoreName(n, count(s.par, 2)).toLowerCase() + ')' + again;
+    if (holed) return 'Holed in ' + n + ' (' + scoreName(n, 2).toLowerCase() + ')' + again;
     if (n > 0 && (s.pickedUp || s.done || n >= MAXP)) return 'Picked up' + again;
     return n + prior > 0 ? 'Unfinished · ' + plural(n + prior) + again : '';
   }
@@ -1915,7 +1923,7 @@
   PAR = parFor(G.dist);
   var saveKey = 'potd4:' + KEY + ':' + (qn('a') || '') + (qn('t') || '') + (qn('p') || '');
 
-  var HOLE = G.hole, CUP = 0.8, FR = 18 / G.stimp, SLOPE_G = 23;
+  var HOLE = G.hole, CUP = 0.64, FR = 18 / G.stimp, SLOPE_G = 23;
   var MULT = [1, 1.9, 5, 11, 0];
   var VMAX = Math.sqrt(2 * 1.8 * 80);   // fixed pull-to-speed map, so a faster green rolls farther for the same pull
   var speedWord = G.stimp < 9 ? 'Slow' : G.stimp < 10.5 ? 'Medium' : G.stimp < 12 ? 'Fast' : 'Lightning';
@@ -2051,7 +2059,7 @@
   var trails = [], cur = [], log = [], strokes = 0;
   var tries = 1, prior = 0, finishT = 0;       // resets: attempt number and putts spent on earlier attempts
   var rounds = [], pick = 'last';              // every finished round today, and which one to copy
-  var state = 'ready', aim = null, holed = false, sink = 0, last = 0, simT = 0, showArrows = false, pickedUp = false;
+  var state = 'ready', aim = null, holed = false, sink = 0, last = 0, simT = 0, pickedUp = false;
 
   function save() {
     try { localStorage.setItem(saveKey, JSON.stringify({ g: G.name, x: rest.x, y: rest.y, log: log, trails: trails, strokes: strokes, tries: tries, prior: prior, par: PAR, rounds: rounds, done: state === 'done', holed: holed, pickedUp: pickedUp })); } catch (e) {}
@@ -2163,10 +2171,6 @@
     e.preventDefault(); showContours = !showContours; labelContours();
     try { localStorage.setItem('potd:contours', showContours ? 'on' : 'off'); } catch (err) {}
     setTimeout(function () { fit(true); }, 30);   // let the tap register before the repaint
-  });
-  document.getElementById('arrows').addEventListener('click', function (e) {
-    e.preventDefault(); showArrows = !showArrows; this.textContent = showArrows ? 'Hide slope arrows' : 'Show slope arrows';
-    wake();
   });
 
   function shoot(ux, uy, pw, touch) {
@@ -2297,7 +2301,7 @@
 
   /* drawing */
   function drawHoleFlag() {
-    var x = sx(HOLE.x), y = sy(HOLE.y), r = Math.max(CUP * V.S, 8.5), T = THEMES[G.themeIdx];
+    var x = sx(HOLE.x), y = sy(HOLE.y), r = Math.max(CUP * V.S, 6.8), T = THEMES[G.themeIdx];
     ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.arc(x, y + 1, r + 2.5, 0, 7); ctx.fill();
     ctx.fillStyle = '#0b140e'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r + 1, 0, 7); ctx.stroke();
@@ -2324,21 +2328,6 @@
       for (var i = 1; i < tr.length; i++) ctx.lineTo(sx(tr[i][0]), sy(tr[i][1]));
       ctx.stroke();
     });
-  }
-  function drawArrows() {
-    var st = 3.4, x0 = Math.floor((-V.OX / V.S) / st) * st, x1 = (V.W - V.OX) / V.S, y0 = Math.floor(((V.OY - V.H) / V.S) / st) * st, y1 = V.OY / V.S;
-    ctx.lineCap = 'round';
-    for (var pass = 0; pass < 2; pass++) {
-    ctx.lineWidth = pass ? 1.6 : 3.4; ctx.strokeStyle = pass ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.25)';
-    for (var gx = x0; gx < x1; gx += st) for (var gy = y0; gy < y1; gy += st) {
-      if (G.cls(gx, gy) !== 0) continue;
-      G.grad(gx, gy); var m = Math.hypot(G.gx, G.gy); if (m < 1e-4) continue;
-      var ux = -G.gx / m, uy = -G.gy / m, L = Math.min(24, 5 + m * 280), x = sx(gx), y = sy(gy), a = Math.atan2(-uy, ux);
-      var ex = x + ux * L / 2, ey = y - uy * L / 2;
-      ctx.beginPath(); ctx.moveTo(x - ux * L / 2, y + uy * L / 2); ctx.lineTo(ex, ey);
-      ctx.moveTo(ex - Math.cos(a - .5) * 4.5, ey - Math.sin(a - .5) * 4.5); ctx.lineTo(ex, ey); ctx.lineTo(ex - Math.cos(a + .5) * 4.5, ey - Math.sin(a + .5) * 4.5); ctx.stroke();
-    }
-    }
   }
   function drawAim() {
     if (state !== 'aiming' || !aim) return;
@@ -2369,12 +2358,11 @@
     }
     if (holed && sink < 1) sink = Math.min(1, sink + 0.06);
     // nothing moved since the last frame: leave the canvas alone
-    var sig = [state, ball.x, ball.y, sink, showArrows, bgId, trails.length, log.length, aim ? aim.x1 + ',' + aim.y1 : ''].join('|');
+    var sig = [state, ball.x, ball.y, sink, bgId, trails.length, log.length, aim ? aim.x1 + ',' + aim.y1 : ''].join('|');
     if (sig === lastSig) return;
     lastSig = '';                               // stays dirty if a draw below throws
     ctx.drawImage(bg, 0, 0, V.W, V.H);
     drawEdge();
-    if (showArrows) drawArrows();
     drawTrails();
     var T = drawHoleFlag();
     // ring where the first putt started
@@ -2388,7 +2376,7 @@
   function drawRolling() {
     var x = ball.x, y = ball.y, size = holed ? 1 - sink : 1, m = state === 'rolling' && ball.rim;
     if (m) {
-      var wide = 1 + (Math.max(1, 8.5 / (CUP * V.S)) - 1) * Math.sin(Math.PI * Math.min(1, m.t / m.T));
+      var wide = 1 + (Math.max(1, 6.8 / (CUP * V.S)) - 1) * Math.sin(Math.PI * Math.min(1, m.t / m.T));
       x = HOLE.x + (x - HOLE.x) * wide; y = HOLE.y + (y - HOLE.y) * wide;
     }
     if (state === 'rolling' && ball.hop > 0) size *= 1 + 0.6 * Math.sin(Math.PI * ball.hop / HOP);
