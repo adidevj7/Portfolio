@@ -61,6 +61,7 @@
   .power { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; justify-content: space-between; gap: 10px; pointer-events: none; font-family: var(--mono); font-size: 12px; color: #fff; }
   .power span { background: rgba(25,26,27,.78); padding: 5px 9px; border-radius: 2px; }
   .power span:empty { display: none; }
+  .legend { margin: 7px 2px 0; text-align: right; font-family: var(--mono); font-size: 11.5px; color: #6f6f66; }
   .tools { display: flex; flex-wrap: wrap; gap: 0 18px; font-family: var(--mono); font-size: 12px; margin-top: 6px; }
   .tools a { text-decoration: underline; text-underline-offset: 2px; padding: 10px 0; }
   a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
@@ -299,10 +300,11 @@
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
         <div class="hint" id="hint">Pull back anywhere to aim, release to putt</div>
       </div>
+      <p class="legend">Light to dark, high to low.</p>
     </div>
 
     <div class="side">
-      <div class="tools three" id="tools"><a id="reset" href="#" role="button">Reset putt</a><a id="contours" href="#" role="button">Hide contours</a><a id="fourth" href="?archive">Past Putts of the Day</a></div>
+      <div class="tools" id="tools"><a id="reset" href="#" role="button">Reset putt</a><a id="contours" href="#" role="button">Hide contours</a><a id="arrows" href="#" role="button">Show slope arrows</a><a id="fourth" href="?archive">Past Putts of the Day</a></div>
 
       <section class="result" id="result">
         <p class="verdict" id="verdict"></p>
@@ -2059,7 +2061,7 @@
   var trails = [], cur = [], log = [], strokes = 0;
   var tries = 1, prior = 0, finishT = 0;       // resets: attempt number and putts spent on earlier attempts
   var rounds = [], pick = 'last';              // every finished round today, and which one to copy
-  var state = 'ready', aim = null, holed = false, sink = 0, last = 0, simT = 0, pickedUp = false;
+  var state = 'ready', aim = null, holed = false, sink = 0, last = 0, simT = 0, showArrows = false, pickedUp = false;
 
   function save() {
     try { localStorage.setItem(saveKey, JSON.stringify({ g: G.name, x: rest.x, y: rest.y, log: log, trails: trails, strokes: strokes, tries: tries, prior: prior, par: PAR, rounds: rounds, done: state === 'done', holed: holed, pickedUp: pickedUp })); } catch (e) {}
@@ -2162,10 +2164,19 @@
   [].forEach.call(document.querySelectorAll('a[role="button"]'), function (a) {
     a.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); a.click(); } });
   });
+  try { showArrows = localStorage.getItem('potd:arrows') === 'on'; } catch (e) {}
+  var arrowBtn = document.getElementById('arrows');
+  function labelArrows() { arrowBtn.textContent = showArrows ? 'Hide slope arrows' : 'Show slope arrows'; }
+  labelArrows();
+  arrowBtn.addEventListener('click', function (e) {
+    e.preventDefault(); showArrows = !showArrows; labelArrows();
+    try { localStorage.setItem('potd:arrows', showArrows ? 'on' : 'off'); } catch (err) {}
+    lastSig = ''; wake();
+  });
   var showContours = true;
   try { showContours = localStorage.getItem('potd:contours') !== 'off'; } catch (e) {}
   var contourBtn = document.getElementById('contours');
-  function labelContours() { contourBtn.textContent = showContours ? 'Hide contours' : 'Show contours'; }
+  function labelContours() { contourBtn.textContent = showContours ? 'Hide contours' : 'Show contours'; document.querySelector('.legend').style.visibility = showContours ? '' : 'hidden'; }
   labelContours();
   contourBtn.addEventListener('click', function (e) {
     e.preventDefault(); showContours = !showContours; labelContours();
@@ -2358,11 +2369,12 @@
     }
     if (holed && sink < 1) sink = Math.min(1, sink + 0.06);
     // nothing moved since the last frame: leave the canvas alone
-    var sig = [state, ball.x, ball.y, sink, bgId, trails.length, log.length, aim ? aim.x1 + ',' + aim.y1 : ''].join('|');
+    var sig = [state, ball.x, ball.y, sink, showArrows, bgId, trails.length, log.length, aim ? aim.x1 + ',' + aim.y1 : ''].join('|');
     if (sig === lastSig) return;
     lastSig = '';                               // stays dirty if a draw below throws
     ctx.drawImage(bg, 0, 0, V.W, V.H);
     drawEdge();
+    if (showArrows) drawArrows();
     drawTrails();
     var T = drawHoleFlag();
     // ring where the first putt started
@@ -2381,6 +2393,27 @@
     }
     if (state === 'rolling' && ball.hop > 0) size *= 1 + 0.6 * Math.sin(Math.PI * ball.hop / HOP);
     drawBall(x, y, size);
+  }
+  // Which way the green leans: a quiet grid of small arrows over the whole green, all one size,
+  // a little bolder where it is steeper. Spacing is in pixels so every screen gets a similar density.
+  function drawArrows() {
+    var phone = V.W < 430 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    var gap = phone ? 25 : 32, L = phone ? 12 : 13, head = phone ? 3.4 : 3.6, wd = phone ? 1.3 : 1.2;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (var py = gap / 2; py < V.H; py += gap) for (var px = gap / 2; px < V.W; px += gap) {
+      var gx = (px - V.OX) / V.S, gy = (V.OY - py) / V.S;
+      if (G.cls(gx, gy) !== 0) continue;
+      G.grad(gx, gy); var m = Math.hypot(G.gx, G.gy); if (m < 1e-4) continue;
+      var ux = -G.gx / m, uy = -G.gy / m, a = Math.atan2(-uy, ux);
+      var x0 = px - ux * L / 2, y0 = py + uy * L / 2, ex = px + ux * L / 2, ey = py - uy * L / 2;
+      var al = Math.min(0.62, 0.26 + m * 7);
+      for (var pass = 0; pass < 2; pass++) {
+        ctx.lineWidth = pass ? wd : wd + 1.4; ctx.strokeStyle = pass ? 'rgba(255,255,255,' + al.toFixed(2) + ')' : 'rgba(0,0,0,' + (al * 0.4).toFixed(2) + ')';
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(ex, ey);
+        ctx.moveTo(ex - Math.cos(a - .55) * head, ey - Math.sin(a - .55) * head); ctx.lineTo(ex, ey); ctx.lineTo(ex - Math.cos(a + .55) * head, ey - Math.sin(a + .55) * head);
+        ctx.stroke();
+      }
+    }
   }
   function drawEdge() {
     var l = Math.max(0, sx(EDGE.x0)), r = Math.min(V.W, sx(EDGE.x1)), t = Math.max(0, sy(EDGE.y1)), b = Math.min(V.H, sy(EDGE.y0));
