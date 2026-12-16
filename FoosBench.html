@@ -41,6 +41,9 @@
   .fig { width: 100%; display: block; margin-bottom: 48px; }
   .fig-note { font-family: 'Archivo', sans-serif; font-size: 14px; line-height: 1.6; color: #4A4A44; margin: 0; max-width: 78ch; text-wrap: pretty; }
   .blend { mix-blend-mode: multiply; }
+  /* full screen has a black backdrop, and multiply over black is all black */
+  .blend:fullscreen { mix-blend-mode: normal; }
+  .blend:-webkit-full-screen { mix-blend-mode: normal; }
 
   /* author block */
   .credit { border-top: 1px solid #D8D7CE; padding-top: 12px; margin-top: 26px; max-width: 780px; }
