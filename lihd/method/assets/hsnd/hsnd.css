@@ -1,0 +1,221 @@
+/* hsnd.css — chrome for the shared N-D viewer engine.
+   Generalised from assets/viewer4d/hs4d.css: same tokens, same JetBrains Mono at
+   11 px in caps, same rules.
+
+   NO BACKGROUND ANYWHERE. The stage canvas clears with alpha 0 and nothing here
+   paints a fill, so the host page's paper (#F8F7F2 + its line texture) shows
+   straight through every slot. A live figure that paints a box is a regression. */
+
+/* The one stage canvas: fixed behind the content, never interactive.
+   Verified 19 Sep: body{overflow-x:hidden} propagates to the VIEWPORT (html stays
+   `visible`), so body is not a clipping box and this canvas is not clipped.
+   Keep it a direct child of <body> and keep every ancestor free of
+   transform/filter/perspective/will-change/contain, any of which would make it
+   position against that ancestor instead of the viewport. */
+canvas.hsnd-stage {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none; display: block; background: transparent;
+}
+
+.hsnd {
+  --hs-ink: #191A1B;
+  --hs-grey: #86867E;
+  --hs-rule: #D8D7CE;
+  --hs-blue: #1B4A73;
+  --hs-accent: #8E1C30;
+  --hs-hl: #B9D9EB;
+  --hs-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  position: relative; z-index: 1;          /* above the stage canvas, so hits land here */
+  color: var(--hs-ink);
+}
+
+/* the interactive rectangle: OrbitControls attaches HERE, not to the canvas */
+.hsnd-view {
+  position: relative; width: 100%; aspect-ratio: 16 / 9;
+  touch-action: pan-y;                     /* one finger scrolls the page (P6 refines) */
+  cursor: grab;
+}
+.hsnd-view:active { cursor: grabbing; }
+.hsnd-view:focus-visible { outline: 1px solid var(--hs-blue); outline-offset: 3px; }
+.hsnd[data-ready="0"] .hsnd-view { cursor: progress; }
+
+/* panel rects. One panel = the whole view; grid/quad ask for more.
+   `--hs-top` is the RESERVED TOP CHROME BAND the core measures off .hsnd-axes /
+   .hsnd-hint (see hsnd.js, measureChrome). The panel layer starts below it, so
+   a panel label at `top: 1px` can never land on the axes/hint row again. */
+.hsnd-panels { position: absolute; left: 0; right: 0; bottom: 0; top: var(--hs-top, 0px);
+  display: grid; gap: 6px; pointer-events: none; }
+.hsnd-panel { position: relative; min-width: 0; min-height: 0; }
+.hsnd-panel > .t {
+  position: absolute; left: 1px; top: 1px; font-family: var(--hs-mono); font-size: 10px;
+  letter-spacing: 0.12em; color: var(--hs-grey);
+}
+
+.hsnd-overlay {
+  position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 1px 2px; font-family: var(--hs-mono); font-size: 11px; letter-spacing: 0.14em;
+  color: var(--hs-grey);
+}
+.hsnd-hint { text-align: right; color: var(--hs-blue); opacity: 0.75; transition: opacity .2s; }
+/* the two halves shrink before they touch (flex default), never overlap, and
+   each gets its own full-width line under 768 px so the band stays two rows. */
+.hsnd-axes, .hsnd-hint { min-width: 0; }
+.hsnd-hint.armed { color: var(--hs-accent); opacity: 1; }
+
+.hsnd-fallback {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: 0 18px; text-align: center; font-family: var(--hs-mono); font-size: 12px;
+  line-height: 1.7; color: var(--hs-grey); z-index: 3;
+}
+/* `display:flex` beats [hidden], so say it again — otherwise an empty error panel
+   sits invisibly over the view and eats every click (the hs4d.css bug, kept fixed). */
+.hsnd-fallback[hidden] { display: none; }
+
+/* ---- control bar ------------------------------------------------------- */
+.hsnd-bar { border-top: 1px solid var(--hs-rule); padding: 9px 1px 2px;
+  font-family: var(--hs-mono); font-size: 11px; letter-spacing: 0.14em; color: var(--hs-grey); }
+.hsnd-row { display: flex; align-items: center; gap: 14px; }
+.hsnd-row + .hsnd-row { margin-top: 8px; }
+
+.hsnd-btn { font: inherit; letter-spacing: 0.14em; color: var(--hs-blue); background: none;
+  border: 0; padding: 0; cursor: pointer; white-space: nowrap; }
+.hsnd-btn:hover { color: var(--hs-ink); }
+.hsnd-btn:focus-visible { outline: 1px solid var(--hs-blue); outline-offset: 3px; }
+.hsnd-play { flex: 0 0 auto; min-width: 76px; text-align: left; }
+
+.hsnd-clock { flex: 0 0 auto; color: var(--hs-grey); font-variant-numeric: tabular-nums; }
+.hsnd-read { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--hs-ink); font-variant-numeric: tabular-nums; }
+
+.hsnd-scrub { flex: 1 1 auto; min-width: 60px; height: 14px; margin: 0; padding: 0;
+  background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.hsnd-scrub:focus-visible { outline: 1px solid var(--hs-blue); outline-offset: 3px; }
+.hsnd-scrub::-webkit-slider-runnable-track { height: 1px; background: var(--hs-rule); }
+.hsnd-scrub::-moz-range-track { height: 1px; background: var(--hs-rule); }
+.hsnd-scrub::-webkit-slider-thumb { -webkit-appearance: none; appearance: none;
+  width: 9px; height: 9px; margin-top: -4px; border-radius: 50%;
+  background: var(--hs-accent); border: 0; }
+.hsnd-scrub::-moz-range-thumb { width: 9px; height: 9px; border-radius: 50%;
+  background: var(--hs-accent); border: 0; }
+
+.hsnd-groups { flex-wrap: wrap; gap: 8px 26px; }
+.hsnd-grp { display: flex; align-items: baseline; gap: 10px; }
+.hsnd-grp .t { color: var(--hs-grey); opacity: 0.8; }
+.hsnd-seg { display: inline-flex; gap: 12px; flex-wrap: wrap; }
+.hsnd-seg button { font: inherit; letter-spacing: 0.14em; color: var(--hs-grey);
+  background: none; border: 0; padding: 0 0 2px; cursor: pointer; white-space: nowrap;
+  border-bottom: 2px solid transparent; }
+.hsnd-seg button:hover { color: var(--hs-ink); }
+.hsnd-seg button.on { color: var(--hs-ink); border-bottom-color: var(--hs-hl); }
+.hsnd-seg button:focus-visible { outline: 1px solid var(--hs-blue); outline-offset: 3px; }
+
+.hsnd-cap { color: var(--hs-grey); opacity: 0.85; letter-spacing: 0.1em; display: block; }
+.hsnd-cap span { display: block; padding-top: 2px; }
+
+/* an author-written <figcaption> inside the slot survives the mount and sits last */
+.hsnd figcaption { font-family: var(--hs-mono); font-size: 11px; letter-spacing: 0.1em;
+  color: var(--hs-grey); padding-top: 6px; }
+
+@media (max-width: 560px) {
+  .hsnd-bar, .hsnd-overlay { font-size: 10px; letter-spacing: 0.1em; }
+  .hsnd-groups { gap: 6px 16px; }
+  .hsnd-seg { gap: 9px; }
+}
+
+/* =======================================================================
+ * P6 — scroll binding, mobile and accessibility
+ * ==================================================================== */
+
+/* the take-over badge. It is a real <button> so the keyboard reaches it; while
+   the scroll is driving, it is disabled and reads as a label, because there is
+   nothing to re-link to. */
+.hsnd-grp.hsnd-latch .t { opacity: 0.6; }
+.hsnd-badge { text-align: left; }
+.hsnd-badge:disabled { cursor: default; }
+.hsnd-grp.hsnd-latch.on .t { color: var(--hs-accent); opacity: 1; }
+
+/* the readout's own row (P6: it left the transport row, so a data-ui="min"
+   slot can show one). [hidden] has to beat the row's display:flex. */
+.hsnd-readrow { color: var(--hs-ink); }
+.hsnd-row[hidden] { display: none; }
+.hsnd-grp[hidden] { display: none; }
+.hsnd-read { font-variant-numeric: tabular-nums; }
+
+/* A GROUP WHOSE STATE IS IN TRANSITION (shapes' knife morph): the control is
+   disabled because there is nothing stable to set, and it says so rather than
+   sitting there looking settable. */
+.hsnd-grp.hsnd-turning .t { color: var(--hs-accent); opacity: 1; }
+.hsnd-grp.hsnd-turning button:disabled, .hsnd-grp.hsnd-turning input:disabled {
+  opacity: 0.45; cursor: default;
+}
+
+/* FOCUS. Every control already carries :focus-visible from the rules above;
+   this is the site's ring on the two P6 additions and on the panels, so tabbing
+   through a figure is visible at every stop. */
+.hsnd-more:focus-visible, .hsnd-badge:focus-visible {
+  outline: 1px solid var(--hs-blue); outline-offset: 3px;
+}
+.hsnd-panel:focus-visible { outline: 1px solid var(--hs-blue); outline-offset: -1px; }
+
+/* a live figure on a scroll track must never be taller than the screen:
+   hsnd-scroll.js measures and sets the pixel cap, this keeps the box honest
+   while it does (aspect-ratio yields to max-height). */
+.hsfig-stick .hsnd-view { max-height: 100vh; }
+
+/* ---- mobile (spec §3: <768 px) ---------------------------------------
+   The control bar keeps at most TWO rows of controls — the transport, and one
+   wrapped row of groups; anything past that goes behind the MORE button that
+   hsnd-ui.js sizes. Type never drops below 11 px on the live viewers' own UI. */
+@media (max-width: 768px) {
+  .hsnd-bar, .hsnd-overlay { font-size: 11px; letter-spacing: 0.10em; }
+  .hsnd-row { gap: 10px; }
+  .hsnd-groups { gap: 6px 14px; }
+  .hsnd-grp { gap: 7px; }
+  .hsnd-seg { gap: 10px; }
+  .hsnd-play { min-width: 62px; }
+  /* a 150 px slider plus a label plus the badge does not fit 350 px of phone;
+     the slider is the elastic one, because the arrow keys drive it anyway */
+  .hsnd-grp .hsnd-scrub { flex: 1 1 88px !important; min-width: 64px; }
+  .hsnd-quad-ramp { max-width: 100%; }
+  .hsnd figcaption { font-size: 11px; }
+  /* one finger scrolls the page: the scroll-driven parameter IS the mobile
+     interaction, so vertical panning is never taken from the browser */
+  .hsnd-view { touch-action: pan-y; }
+  /* THE TOP CHROME BAND ON A PHONE. Two 11 px lines sharing 350 px wrapped to
+     three and four rows and ate a third of the picture. Each half gets the
+     whole width and its own line instead, and the wheel/orbit half — which
+     says nothing a touch reader can act on — is dropped below 560 px. */
+  .hsnd-overlay { flex-wrap: wrap; }
+  .hsnd-axes, .hsnd-hint { flex: 1 0 100%; max-width: 100%; }
+  .hsnd-hint { text-align: left; }
+}
+@media (max-width: 560px) {
+  .hsnd-bar, .hsnd-overlay { font-size: 11px; letter-spacing: 0.08em; }
+  .hsnd-panel > .t { font-size: 10px; letter-spacing: 0.06em; }
+  /* the hint is a POINTER affordance ("drag to orbit, click to enable wheel
+     zoom"); on a touch screen there is no wheel and the latch badge in the bar
+     already says what the scroll does. It goes, and the band halves. */
+  .hsnd-hint { display: none; }
+}
+
+/* REDUCED MOTION. The engine already refuses to autoplay or auto-orbit; this
+   stops the chrome from moving either. Scroll-driving stays — it is the
+   reader's own hand. */
+@media (prefers-reduced-motion: reduce) {
+  .hsnd, .hsnd * { transition: none !important; animation: none !important; }
+  html { scroll-behavior: auto !important; }
+}
+
+/* Panel labels are UI, not artwork: they stay at the bar's own 11 px so they
+   are legible on a phone (P6 a11y floor). */
+.hsnd-panel > .t { font-size: 11px; }
+@media (max-width: 560px) { .hsnd-panel > .t { font-size: 11px; letter-spacing: 0.06em; } }
+
+/* HS-TEXT-OFF (21 Sep, user: "remove this text and all like it"): the engine's own prose lines -- caption, readout,
+   pointer hint, axes strip -- are no longer drawn. They stay in the DOM, screen-reader-only, so the live readout
+   region and the accessible descriptions keep working. Panel labels, tabs, badges and colour bars are controls/labels
+   and stay. */
+.hsnd-cap, .hsnd-readrow, .hsnd-read, .hsnd-hint, .hsnd-axes {
+  position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important;
+  padding: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important;
+  border: 0 !important; }

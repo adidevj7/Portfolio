@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<!-- Life in Higher Dimensions favicon (17 Dec): the octahedron cell of the landing's Method icon, in the site's ink on paper.
+     PLACEHOLDER: replace if the owner wants a different mark. -->
+<rect width="24" height="24" rx="4.5" fill="#F8F7F2"/>
+<g fill="none" stroke="#191A1B" stroke-linejoin="round" stroke-linecap="round">
+<path d="M14 8.5 L12 2.5 M14 8.5 L12 21.5 M3.5 12.5 L14 8.5 L20.5 11.5" stroke-width="0.9" stroke-opacity="0.38"/>
+<path d="M12 2.5 L3.5 12.5 L10 15.5 Z M12 2.5 L10 15.5 L20.5 11.5 Z M12 21.5 L3.5 12.5 L10 15.5 Z M12 21.5 L10 15.5 L20.5 11.5 Z" stroke-width="1.45"/>
+</g>
+</svg>

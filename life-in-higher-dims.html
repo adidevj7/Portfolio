@@ -1,184 +1,79 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Life in Higher Dimensions — Adidev Jhunjhunwala</title>
-<meta name="description" content="Evolving soft-bodied robots in more than three spatial dimensions.">
-<meta property="og:title" content="Life in Higher Dimensions — Adidev Jhunjhunwala">
-<meta property="og:description" content="Evolving soft-bodied robots in more than three spatial dimensions.">
-<meta property="og:image" content="https://ajhun.com/assets/img/adi-headshot.png">
+<!-- PLACEHOLDER: replace. Title, description and preview tags are written here for crawlers (which do not run
+     scripts) and again in lihd/site.config.js (meta), which the page applies at load. Keep the two in step.
+     og:image / twitter:image: crawlers need an absolute address; change to https://<final host>/<folder>/lihd/assets/img/og_preview.png -->
+<title>Life in Higher Dimensions</title>
+<meta name="description" content="Soft-bodied organisms evolved in two to five spatial dimensions. Watch the champions move, and explore them in your browser.">
 <meta property="og:type" content="website">
-<link rel="icon" href="assets/img/adi-headshot.png">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css">
-<style>
- html { -webkit-font-smoothing: antialiased; }
- body {
-    margin: 0;
-    overflow-x: hidden;
-    background: #F8F7F2;
-    background-image:
-      repeating-linear-gradient(0deg, rgba(26,25,23,0.016) 0 1px, transparent 1px 4px),
-      repeating-linear-gradient(90deg, rgba(26,25,23,0.010) 0 1px, transparent 1px 7px);
-    color: #191A1B;
-  }
-  a { color: #1B4A73; }
-  a:hover { color: #191A1B; }
-
-  /* --- mobile --- */
-  .m-nav { display: none; }
-  @media (max-width: 768px) {
-    .pg { display: block !important; padding: 26px 20px 40px !important; }
-    .rail { display: none !important; }
-    .m-nav { display: block; padding: 0 20px; }
-    .h1 { font-size: 38px !important; line-height: 0.99 !important; max-width: none !important; }
-    .sec-h { font-size: 26px !important; line-height: 1.14 !important; }
-    .pg p { font-size: 16px !important; line-height: 1.68 !important; }
-    .pg div:has(> img), .pg div:has(> [role="img"]) { flex-wrap: wrap !important; gap: 16px !important; }
-    .pg img, .pg [role="img"] { flex: 1 1 100% !important; width: 100% !important; max-width: 100% !important; }
-  }
-  ::selection { background: #B9D9EB; }
-</style>
+<meta property="og:title" content="Life in Higher Dimensions">
+<meta property="og:description" content="Soft-bodied organisms evolved in two to five spatial dimensions. Watch the champions move, and explore them in your browser.">
+<meta property="og:image" content="https://ajhun.com/lihd/assets/img/og_preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Life in Higher Dimensions: evolved soft bodies in 3D, 4D and 5D on a paper-coloured page">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Life in Higher Dimensions">
+<meta name="twitter:description" content="Soft-bodied organisms evolved in two to five spatial dimensions. Watch the champions move, and explore them in your browser.">
+<meta name="twitter:image" content="https://ajhun.com/lihd/assets/img/og_preview.png">
+<meta name="theme-color" content="#F8F7F2">
+<link rel="icon" href="lihd/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="lihd/assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="lihd/assets/img/apple-touch-icon-180.png" sizes="180x180">
+<link rel="preload" href="lihd/assets/fonts/newsreader-latin-opsz-wght300-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="lihd/assets/fonts/archivo-latin-wght400-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="lihd/assets/fonts/lihd-fonts.css">
+<script>/* perf 17 Dec: the viewer is no longer loaded on the landing (lihd-shell.js loads it when a tab needs it);
+   a link straight to a body tab or Explore starts its download here, in parallel with the other scripts. */
+(function () { if (!/^#(?!home$|method$)./.test(location.hash)) return;
+  var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = 'lihd/assets/js/lihd-viewer.js'; document.head.appendChild(l); })();</script>
+<link rel="stylesheet" href="lihd/assets/css/lihd.css">
 </head>
 <body>
+<div class="lihd-page">
+  <a class="lihd-home-link" id="lihd-link-home" href="https://ajhun.com/">&larr; Home</a>
+  <header class="lihd-head">
+    <h1 class="lihd-title"><a id="lihd-title" href="#home" title="All views">Life in Higher Dimensions</a></h1>
+    <nav class="lihd-links" aria-label="Paper links">
+      <a id="lihd-link-arxiv" href="https://arxiv.org/abs/2612.29177" target="_blank" rel="noopener">arXiv <span aria-hidden="true">&#8599;</span></a>
+      <a id="lihd-link-video" href="https://www.youtube.com/watch?v=Mwq0oAVs634" target="_blank" rel="noopener">Video <span aria-hidden="true">&#8599;</span></a>
+    </nav>
+  </header>
 
- <div class="m-nav">
+  <div class="lihd-tabbar" role="tablist" aria-label="Bodies and sections" id="lihd-tabs">
+    <div class="lihd-tabs-main" id="lihd-tabs-main" role="none"></div>
+    <div class="lihd-tabs-side" id="lihd-tabs-side" role="none"></div>
+  </div>
 
- 
-
- 
- <div style="position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 20px; margin: 0 -20px; background: #F8F7F2; border-bottom: 1.5px solid #191A1B;">
- <a href="index.html" style="text-decoration: none; color: #191A1B; display: flex; align-items: center; gap: 10px; min-width: 0;">
- <img src="assets/img/adi-headshot.png" alt="Adidev Jhunjhunwala" style="width: 38px; height: 38px; object-fit: cover; display: block; flex: 0 0 38px; filter: saturate(0.85);">
- <span style="font-family: 'Newsreader', serif; font-size: 21px; letter-spacing: -0.012em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Adidev Jhunjhunwala</span>
- </a>
- <div role="button" tabindex="0" style="flex: 0 0 auto; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.14em; color: #8E1C30; padding: 8px 0 8px 10px;" id="idx-toggle">INDEX ▾</div>
- </div>
- 
-
- 
- <div style="padding: 16px 0 6px;">
- <a href="putt.html" style="font-family: 'Archivo', sans-serif; font-size: 15px; text-decoration: none; color: #1B4A73; display: block; padding: 11px 0 14px;">Putt of the Day</a>
- <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #86867E; border-bottom: 1px solid #D8D7CE; padding-bottom: 7px; margin-bottom: 4px;">RESEARCH</div>
- <a href="self-awareness.html" style="font-family: 'Archivo', sans-serif; font-size: 15px; text-decoration: none; color: #4A4A44; display: block; padding: 11px 0;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #86867E; margin-right: 9px;">01</span>Robot Self Awareness</a>
- <a href="life-in-higher-dims.html" style="font-family: 'Archivo', sans-serif; font-size: 15px; text-decoration: none; color: #4A4A44; display: block; padding: 11px 0; color: #191A1B;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8E1C30; margin-right: 9px;">02</span><span style="box-shadow: inset 0 -8px 0 #B9D9EB;">Life in Higher Dimensions</span></a>
- <a href="FoosBench.html" style="font-family: 'Archivo', sans-serif; font-size: 15px; text-decoration: none; color: #4A4A44; display: block; padding: 11px 0;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #86867E; margin-right: 9px;">03</span>FoosBench: Robot Foosball</a>
- <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8E1C30; padding: 10px 0 15px;">more coming soon</div>
-
- <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #86867E; border-bottom: 1px solid #D8D7CE; padding-bottom: 7px; margin-bottom: 4px;">PAST PROJECTS</div>
- <a href="engineering.html" style="font-family: 'Archivo', sans-serif; font-size: 15px; text-decoration: none; color: #4A4A44; display: block; padding: 11px 0;">Engineering</a>
- <a href="modeling.html" style="font-family: 'Archivo', sans-serif; font-size: 15px; text-decoration: none; color: #4A4A44; display: block; padding: 11px 0;">Modeling</a>
- <div style="height: 10px;"></div>
-
- <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #86867E; border-bottom: 1px solid #D8D7CE; padding-bottom: 7px; margin-bottom: 4px;">ELSEWHERE</div>
- <div style="display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 11px 0 4px; font-family: 'JetBrains Mono', monospace; font-size: 13px;">
- <a href="https://www.creativemachineslab.com/" style="text-decoration: none; color: #1B4A73;">Creative Machines Lab ↗</a>
- <a href="https://scholar.google.com/citations?user=qRAMPkYAAAAJ&amp;hl=en" style="text-decoration: none; color: #1B4A73;">Scholar ↗</a>
- <a href="https://github.com/adidevj7" style="text-decoration: none; color: #1B4A73;">GitHub ↗</a>
- <a href="https://www.linkedin.com/in/adidevj" style="text-decoration: none; color: #1B4A73;">LinkedIn ↗</a>
- </div>
- <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #1B4A73; padding-bottom: 8px;">aj3337(at)columbia(dot)edu</div>
- </div>
- 
- </div>
-
-<div class="pg" style="min-height: 100vh; display: grid; grid-template-columns: 220px minmax(0, 980px); gap: 56px; justify-content: center; padding: 56px 60px 60px;">
-
- <div class="rail" style="position: sticky; top: 56px; align-self: start;">
- <img src="assets/img/adi-headshot.png" alt="Adidev Jhunjhunwala" style="width: 132px; height: 132px; object-fit: cover; display: block; margin-bottom: 26px; filter: saturate(0.85);">
-
- <div style="display: flex; flex-direction: column; gap: 11px; margin-bottom: 30px; font-family: 'Archivo', sans-serif; font-size: 14px;">
- <a href="index.html" style="text-decoration: none; color: #191A1B; font-weight: 600;">Home</a>
- <a href="putt.html" style="text-decoration: none; color: #1B4A73;">Putt of the Day</a>
- </div>
-
- <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #86867E; border-bottom: 1px solid #D8D7CE; padding-bottom: 7px; margin-bottom: 13px;">RESEARCH</div>
- <div style="display: flex; flex-direction: column; gap: 11px; margin-bottom: 16px; font-family: 'Archivo', sans-serif; font-size: 14px;">
- <a href="self-awareness.html" style="text-decoration: none; color: #4A4A44; display: grid; grid-template-columns: 26px 1fr; gap: 8px;" class="hv0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #86867E;">01</span><span>Robot Self Awareness</span></a>
- <a href="life-in-higher-dims.html" style="text-decoration: none; color: #191A1B; display: grid; grid-template-columns: 26px 1fr; gap: 8px;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8E1C30;">02</span><span><span style="box-shadow: inset 0 -8px 0 #B9D9EB;">Life in Higher Dimensions</span></span></a>
- <a href="FoosBench.html" style="text-decoration: none; color: #4A4A44; display: grid; grid-template-columns: 26px 1fr; gap: 8px;" class="hv0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #86867E;">03</span><span>FoosBench: Robot Foosball</span></a>
- <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8E1C30; padding-top: 2px;">more coming soon</div>
- </div>
-
- <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #86867E; border-bottom: 1px solid #D8D7CE; padding-bottom: 7px; margin-bottom: 13px;">PAST PROJECTS</div>
- <div style="display: flex; flex-direction: column; gap: 11px; margin-bottom: 32px; font-family: 'Archivo', sans-serif; font-size: 14px;">
- <a href="engineering.html" style="text-decoration: none; color: #4A4A44;" class="hv0">Engineering</a>
- <a href="modeling.html" style="text-decoration: none; color: #4A4A44;" class="hv0">Modeling</a>
- </div>
-
- <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #86867E; border-bottom: 1px solid #D8D7CE; padding-bottom: 7px; margin-bottom: 13px;">ELSEWHERE</div>
- <div style="display: flex; flex-direction: column; gap: 9px; font-family: 'JetBrains Mono', monospace; font-size: 13px;">
- <a href="https://www.creativemachineslab.com/" style="text-decoration: none; color: #1B4A73;">Creative Machines Lab ↗</a>
- <a href="https://scholar.google.com/citations?user=qRAMPkYAAAAJ&amp;hl=en" style="text-decoration: none; color: #1B4A73;">Scholar ↗</a>
- <a href="https://github.com/adidevj7" style="text-decoration: none; color: #1B4A73;">GitHub ↗</a>
- <a href="https://www.linkedin.com/in/adidevj" style="text-decoration: none; color: #1B4A73;">LinkedIn ↗</a>
- <span style="color: #1B4A73;">aj3337(at)columbia(dot)edu</span>
- </div>
- </div>
-
- <div>
- <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #8E1C30; margin-bottom: 18px;">RESEARCH / 02</div>
- <h1 class="h1" style="font-family: 'Newsreader', serif; font-weight: 300; font-size: clamp(40px, 4.4vw, 62px); line-height: 1.0; letter-spacing: -0.025em; margin: 0 0 24px; max-width: 24ch;">Life in Higher Dimensions</h1>
-
- <div style="display: flex; flex-wrap: wrap; gap: 44px; align-items: flex-start; margin-bottom: 44px;">
- <p style="flex: 1 1 min(100%, 34ch); font-family: 'Newsreader', serif; font-style: italic; font-weight: 300; font-size: 24px; line-height: 1.42; color: #8E1C30; margin: 0; max-width: 48ch; text-wrap: pretty;">Evolving robot bodies in more than three spatial dimensions, then asking what locomotion even means once the body has more room to move than the world does.</p>
- <div style="flex: 0 1 190px; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.95; color: #86867E; border-top: 1px solid #D8D7CE; padding-top: 12px;">
- <div style="color: #8E1C30;">IN PROGRESS</div>
- <div>Creative Machines Lab</div>
- <div style="margin-top: 12px;"><a href="https://www.youtube.com/watch?v=Mwq0oAVs634" style="text-decoration: none; color: #1B4A73;">Video ↗</a></div>
- </div>
- </div>
-
- <div style="border-top: 1px solid #191A1B; padding-top: 14px; margin-bottom: 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
- <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #86867E;">FIG. 1 — EVOLVED MORPHOLOGIES IN MOTION</div>
- <a href="https://www.youtube.com/watch?v=Mwq0oAVs634" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; text-decoration: none; color: #1B4A73;">WATCH ON YOUTUBE ↗</a>
- </div>
- <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: #EDEBE4; margin-bottom: 14px;">
- <iframe src="https://www.youtube.com/embed/Mwq0oAVs634?rel=0" title="Life in Higher Dimensions" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="allowfullscreen" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block;"></iframe>
- </div>
- <div style="font-family: 'Archivo', sans-serif; font-size: 14px; line-height: 1.6; color: #77776F; max-width: 56ch; margin-bottom: 42px;">Full write-up, figures and code to follow. Ask me about it in the meantime — <span style="color: #1B4A73;">aj3337(at)columbia(dot)edu</span>.</div>
-
- <div style="display: flex; gap: 26px; flex-wrap: wrap; border-top: 1px solid #D8D7CE; padding-top: 16px; font-family: 'JetBrains Mono', monospace; font-size: 11px;">
- <a href="self-awareness.html" style="text-decoration: none; color: #1B4A73;">← ROBOT SELF AWARENESS</a>
- <a href="FoosBench.html" style="text-decoration: none; color: #1B4A73;">FOOSBENCH: ROBOT FOOSBALL →</a>
- <a href="index.html" style="text-decoration: none; color: #1B4A73;">HOME</a>
- </div>
- </div>
+  <main>
+    <section class="lihd-panel lihd-home" id="lihd-panel-home" aria-label="All views" hidden></section>
+    <section class="lihd-panel" id="lihd-panel-creature" role="tabpanel" hidden>
+      <div class="lihd-stageblock" id="lihd-stageblock">
+        <div class="lihd-stage" id="lihd-stage">
+          <div class="lihd-status" id="lihd-status" aria-live="polite"></div>
+        </div>
+        <div class="lihd-smalls" id="lihd-smalls"></div>
+      </div>
+      <div class="lihd-under">
+        <button type="button" class="lihd-playbtn" id="lihd-playbtn" aria-pressed="false">Pause</button>
+        <p class="lihd-caption" id="lihd-caption"></p>
+        <div class="lihd-switches" id="lihd-switches"></div>
+      </div>
+    </section>
+    <section class="lihd-panel" id="lihd-panel-method" role="tabpanel" hidden>
+      <p class="lihd-quiet" id="lihd-method-status">Loading</p>
+    </section>
+    <section class="lihd-panel" id="lihd-panel-explore" role="tabpanel" hidden>
+      <div id="lihd-explore"></div>
+      <p class="lihd-quiet" id="lihd-explore-status" hidden>In preparation</p>
+    </section>
+  </main>
 </div>
-
-<script>
-(function(){
- var t=document.querySelectorAll('.sk-tab'),p=document.querySelectorAll('.sk-pan');
- function show(i){t.forEach(function(x){x.classList.toggle('on',x.dataset.i===String(i));});
-  p.forEach(function(x){x.hidden=x.dataset.i!==String(i);});}
- t.forEach(function(x){['mouseenter','focus','click'].forEach(function(e){
-  x.addEventListener(e,function(){show(x.dataset.i);});});});
- document.querySelectorAll('.ms-h').forEach(function(h){
-  h.addEventListener('click',function(){
-   var b=document.querySelector('.ms-b[data-i="'+h.dataset.i+'"]');
-   var o=b.hidden; b.hidden=!o;
-   h.querySelector('.ms-s').textContent=o?'\u2212':'+';
-   h.style.color=o?'#191A1B':'#4A4A44';});});
- var bar=document.getElementById('idx-toggle'), pan=document.getElementById('idx-panel');
- if(bar&&pan){pan.hidden=true;
-  bar.addEventListener('click',function(){pan.hidden=!pan.hidden;
-   bar.textContent=pan.hidden?'INDEX \u25be':'CLOSE';});}
- var el=document.querySelector('.register-strip');
- if(el){var d=false,sx=0,sl=0,mv=false,tr=el.firstElementChild;
-  el.addEventListener('pointerdown',function(e){if(e.pointerType==='touch')return;
-   d=true;mv=false;sx=e.clientX;sl=el.scrollLeft;el.style.cursor='grabbing';
-   if(tr)tr.classList.add('dragging');});
-  el.addEventListener('pointermove',function(e){if(!d)return;var dx=e.clientX-sx;
-   if(Math.abs(dx)>3)mv=true;el.scrollLeft=sl-dx;e.preventDefault();});
-  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
-   el.addEventListener(ev,function(){if(!d)return;d=false;el.style.cursor='grab';
-    if(tr)tr.classList.remove('dragging');});});
-  el.addEventListener('click',function(e){if(mv){e.preventDefault();e.stopPropagation();}},true);}
-})();
-</script>
-<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9527b08365d44bf691dd988606c7716a"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="lihd/site.config.js"></script>
+<script src="lihd/assets/js/lihd-palettes.js"></script>
+<script src="lihd/assets/js/lihd-shell.js"></script>
 </body>
-</html><div id="idx-panel" hidden>
-</div>
+</html>
