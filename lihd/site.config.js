@@ -75,7 +75,7 @@ window.LIHD_CONFIG = {
   links: {
     home: "https://ajhun.com/",          // the small "<- Home" link at the top left (only outside link; not loaded)
     arxiv: "https://arxiv.org/abs/2612.29177",   // arXiv:2612.29177 (posted 18 Dec)
-    video: "https://www.youtube.com/watch?v=Mwq0oAVs634"   // the owner's VCC video "What does life look like in higher dimensions?" (as linked on ajhun.com)
+    video: "https://www.youtube.com/watch?v=u5wc45kvHas"   // the film "Life in Higher Dimensions" (uploaded 22 Dec)
   },
 
   // tab order. Creature tabs use the names in "creatures" below (any of them
