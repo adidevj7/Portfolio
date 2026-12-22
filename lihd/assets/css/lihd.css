@@ -54,6 +54,11 @@ a:hover { color: var(--ink); }
   font-family: var(--serif); font-weight: 300; margin: 0;
   font-size: clamp(32px, 4.4vw, 62px); line-height: 1.0; letter-spacing: -0.025em;
 }
+/* the lab line under the title (22 Dec): the site's quiet mono caps */
+.lihd-subtitle {
+  margin: 12px 0 0; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--grey);
+}
 .lihd-links { display: flex; gap: 22px; }
 .lihd-links a {
   font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
